@@ -5,8 +5,6 @@ from src.BaseDecoder import BaseDecoder
 from src.Validator import Validator
 from src.types import Chromosome, Fitness, Indexes, Population, Rng
 
-x: np.random.Generator = np.random.default_rng(42)
-
 class Brkga:
     def __init__(
         self,
@@ -15,24 +13,24 @@ class Brkga:
         population_size: int,
         elite_fraction: float,
         mutant_fraction: float,
-        crossover_elite_fraction: float,
+        elite_inheritance_probability: float,
         num_generations: Optional[int] = None,
-        num_iterations_without_improvement: Optional[int] = None,
-        time_limit_seconds: Optional[int] = None,
+        num_generations_without_improvement: Optional[int] = None,
+        time_limit_seconds: Optional[float] = None,
     ):
         self._decoder = decoder
         self._chromosome_size = chromosome_size
         self._population_size = population_size
         self._elite_fraction = elite_fraction
         self._mutant_fraction = mutant_fraction
-        self._crossover_elite_fraction = crossover_elite_fraction
+        self._elite_inheritance_probability = elite_inheritance_probability
 
         self._num_elite = int(self._elite_fraction * self._population_size)
         self._num_non_elite = self._population_size - self._num_elite
         self._num_mutants = int(self._mutant_fraction * self._population_size)
 
         self._num_generations = num_generations
-        self._num_iterations_without_improvement = num_iterations_without_improvement
+        self._num_generations_without_improvement = num_generations_without_improvement
         self._time_limit_seconds = time_limit_seconds
 
         self._validate_parameters()
@@ -43,19 +41,25 @@ class Brkga:
         validator.validate_positive_integer(self._population_size, "population_size")
         validator.validate_percentage(self._elite_fraction, "elite_fraction")
         validator.validate_percentage(self._mutant_fraction, "mutant_fraction")
-        validator.validate_percentage(self._crossover_elite_fraction, "crossover_elite_fraction")
+        validator.validate_percentage(self._elite_inheritance_probability, "elite_inheritance_probability")
         validator.validate_sum_less_than_or_equal(self._elite_fraction, self._mutant_fraction, "elite_fraction", "mutant_fraction", 1.0)
         validator.validate_positive_integer(int(self._elite_fraction * self._population_size), "num_elite")
         validator.validate_positive_integer(self._population_size - int(self._elite_fraction * self._population_size), "num_non_elite")
 
+        validator.validate_at_least_one_defined({
+            "num_generations": self._num_generations,
+            "num_generations_without_improvement": self._num_generations_without_improvement,
+            "time_limit_seconds": self._time_limit_seconds,
+        })
+
         if self._num_generations is not None:
             validator.validate_positive_integer(self._num_generations, "num_generations")
 
-        if self._num_iterations_without_improvement is not None:
-            validator.validate_positive_integer(self._num_iterations_without_improvement, "num_iterations_without_improvement")
+        if self._num_generations_without_improvement is not None:
+            validator.validate_positive_integer(self._num_generations_without_improvement, "num_generations_without_improvement")
 
         if self._time_limit_seconds is not None:
-            validator.validate_positive_integer(self._time_limit_seconds, "time_limit_seconds")
+            validator.validate_positive_number(self._time_limit_seconds, "time_limit_seconds")
 
     def _fitness(self, chromosome: Chromosome) -> int:
         return self._decoder.decode(chromosome)[1]
@@ -64,9 +68,9 @@ class Brkga:
         return population_indexes[np.argsort(population_fitness)]
 
     def run(self, rng: Rng) -> int:
-        started_at = time.time()
+        started_at = time.perf_counter()
         current_generation = 0
-        iterations_without_improvement = 0
+        generations_without_improvement = 0
 
         population_indexes = np.arange(self._population_size)
         population_chromosomes = self._generate_initial_population(rng)
@@ -75,7 +79,7 @@ class Brkga:
 
         best_fitness = population_fitness[population_indexes[0]]
 
-        while not self.stop_condition_is_met(current_generation, started_at, iterations_without_improvement):
+        while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement):
             next_population_chromosomes = self._generate_mutants(rng) + population_chromosomes[population_indexes[:self._num_elite]]
 
             for _ in range(self._num_non_elite - self._num_mutants):
@@ -91,17 +95,17 @@ class Brkga:
 
             if population_fitness[population_indexes[0]] < best_fitness:
                 best_fitness = population_fitness[population_indexes[0]]
-                iterations_without_improvement = 0
+                generations_without_improvement = 0
             else:
-                iterations_without_improvement += 1
+                generations_without_improvement += 1
 
         return 0
 
-    def stop_condition_is_met(self, current_generation: int, started_at: int, iterations_without_improvement: int) -> bool:
+    def _stop_condition_is_met(self, current_generation: int, started_at: float, generations_without_improvement: int) -> bool:
         return (
             (self._num_generations is not None and current_generation >= self._num_generations) or
-            (self._time_limit_seconds is not None and (time.time() - started_at) >= self._time_limit_seconds) or
-            (self._num_iterations_without_improvement is not None and iterations_without_improvement >= self._num_iterations_without_improvement)
+            (self._time_limit_seconds is not None and (time.perf_counter() - started_at) >= self._time_limit_seconds) or
+            (self._num_generations_without_improvement is not None and generations_without_improvement >= self._num_generations_without_improvement)
         )
 
     def _selection(self, rng: Rng) -> tuple[int, int]:
@@ -113,7 +117,7 @@ class Brkga:
     def _crossover(self, index_parent_1: int, index_parent_2: int, population_chromosomes: Population, population_indexes: Indexes, rng: Rng) -> Chromosome:
         parent1 = population_chromosomes[population_indexes[index_parent_1]]
         parent2 = population_chromosomes[population_indexes[index_parent_2]]
-        mask = rng.random(parent1.shape) < self._crossover_elite_fraction
+        mask = rng.random(parent1.shape) < self._elite_inheritance_probability
 
         return np.where(mask, parent1, parent2)
 
