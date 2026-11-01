@@ -66,11 +66,7 @@ class Brkga:
         validator.validate_positive_integer(self._num_non_elite, "num_non_elite")
 
     def _evaluate(self, population: Population) -> tuple[Population, Fitness]:
-        decoded = [self._decoder.decode(chromosome) for chromosome in population]
-        decoded_population = np.array([chromosome for chromosome, _ in decoded])
-        population_fitness = np.array([fitness for _, fitness in decoded])
-
-        return decoded_population, population_fitness
+        return self._decoder.decode_population(population)
 
     def _sort_population_indexes(self, population_fitness: Fitness) -> Indexes:
         return np.argsort(population_fitness)

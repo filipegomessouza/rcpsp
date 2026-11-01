@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from src.BaseDecoder import BaseDecoder
 from src.Brkga import Brkga
-from src.types import Chromosome, Rng
+from src.types import Chromosome, Fitness, Population, Rng
 
 CHROMOSOME_SIZE = 10
 POPULATION_SIZE = 50
@@ -120,6 +120,23 @@ def test_evaluate_replaces_chromosomes_with_decoded_ones(rng: Rng) -> None:
     assert np.array_equal(decoded_population, np.sort(original, axis=1))
     assert np.array_equal(fitness, (np.sort(original, axis=1).sum(axis=1) * 1000).astype(int))
     assert np.array_equal(population, original)
+
+def test_evaluate_uses_decoder_decode_population(rng: Rng) -> None:
+    class PopulationDecoder(ConstantDecoder):
+        def decode_population(self, population: Population) -> tuple[Population, Fitness]:
+            self.population_calls += 1
+
+            return population, np.full(len(population), 7, dtype=np.int64)
+
+    decoder = PopulationDecoder()
+    decoder.population_calls = 0
+    brkga = make_brkga(decoder)
+
+    _, fitness = brkga._evaluate(brkga._generate_initial_population(rng))
+
+    assert decoder.population_calls == 1
+    assert decoder.calls == 0
+    assert np.all(fitness == 7)
 
 # Selection and crossover
 
