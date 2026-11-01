@@ -3,7 +3,7 @@ import numpy as np
 from typing import Optional
 from src.BaseDecoder import BaseDecoder
 from src.Validator import Validator
-from src.types import Chromosome, Fitness, Indexes, Population, Rng
+from src.types import Fitness, Indexes, Population, Rng
 
 class Brkga:
     def __init__(
@@ -68,30 +68,30 @@ class Brkga:
 
         return decoded_population, population_fitness
 
-    def _sort_population_indexes_by_fitness(self, population_indexes: Indexes, population_fitness: Fitness) -> Indexes:
-        return population_indexes[np.argsort(population_fitness)]
+    def _sort_population_indexes(self, population_fitness: Fitness) -> Indexes:
+        return np.argsort(population_fitness)
 
     def run(self, rng: Rng) -> int:
         started_at = time.perf_counter()
         current_generation = 0
         generations_without_improvement = 0
 
-        population_indexes = np.arange(self._population_size)
         population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(rng))
-        population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
+        population_indexes = self._sort_population_indexes(population_fitness)
 
         best_fitness = population_fitness[population_indexes[0]]
 
         while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement):
             next_population_chromosomes = self._generate_mutants(rng) + population_chromosomes[population_indexes[:self._num_elite]]
 
-            for _ in range(self._num_non_elite - self._num_mutants):
-                elite_parent_index, non_elite_parent_index = self._selection(rng)
-                offspring = self._crossover(elite_parent_index, non_elite_parent_index, population_chromosomes, population_indexes, rng)
-                next_population_chromosomes = np.concatenate([next_population_chromosomes, offspring])
+            elite_parent_ranks, non_elite_parent_ranks = self._selection(self._num_non_elite - self._num_mutants, rng)
+            elite_parents = population_chromosomes[population_indexes[elite_parent_ranks]]
+            non_elite_parents = population_chromosomes[population_indexes[non_elite_parent_ranks]]
+            offspring = self._crossover(elite_parents, non_elite_parents, rng)
+            next_population_chromosomes = np.concatenate([next_population_chromosomes, offspring])
 
             population_chromosomes, population_fitness = self._evaluate(next_population_chromosomes)
-            population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
+            population_indexes = self._sort_population_indexes(population_fitness)
 
             current_generation += 1
 
@@ -110,18 +110,16 @@ class Brkga:
             (self._num_generations_without_improvement is not None and generations_without_improvement >= self._num_generations_without_improvement)
         )
 
-    def _selection(self, rng: Rng) -> tuple[int, int]:
-        elite_parent_index = rng.integers(0, self._num_elite)
-        non_elite_parent_index = rng.integers(self._num_elite, self._population_size)
+    def _selection(self, num_pairs: int, rng: Rng) -> tuple[Indexes, Indexes]:
+        elite_parent_ranks = rng.integers(0, self._num_elite, num_pairs)
+        non_elite_parent_ranks = rng.integers(self._num_elite, self._population_size, num_pairs)
 
-        return int(elite_parent_index), int(non_elite_parent_index)
+        return elite_parent_ranks, non_elite_parent_ranks
 
-    def _crossover(self, index_parent_1: int, index_parent_2: int, population_chromosomes: Population, population_indexes: Indexes, rng: Rng) -> Chromosome:
-        parent1 = population_chromosomes[population_indexes[index_parent_1]]
-        parent2 = population_chromosomes[population_indexes[index_parent_2]]
-        mask = rng.random(parent1.shape) < self._elite_inheritance_probability
+    def _crossover(self, elite_parents: Population, non_elite_parents: Population, rng: Rng) -> Population:
+        mask = rng.random(elite_parents.shape) < self._elite_inheritance_probability
 
-        return np.where(mask, parent1, parent2)
+        return np.where(mask, elite_parents, non_elite_parents)
 
     def _generate_initial_population(self, rng: Rng) -> Population:
         return self._generate_random_chromosomes(self._population_size, rng)
