@@ -3,7 +3,7 @@ import numpy as np
 from typing import Optional
 from src.BaseDecoder import BaseDecoder
 from src.Validator import Validator
-from src.types import Fitness, Indexes, Population, Rng
+from src.types import Chromosome, Fitness, Indexes, Population, Rng
 
 class Brkga:
     def __init__(
@@ -71,7 +71,7 @@ class Brkga:
     def _sort_population_indexes(self, population_fitness: Fitness) -> Indexes:
         return np.argsort(population_fitness)
 
-    def run(self, rng: Rng) -> int:
+    def run(self, rng: Rng) -> tuple[Chromosome, int]:
         started_at = time.perf_counter()
         current_generation = 0
         generations_without_improvement = 0
@@ -82,15 +82,7 @@ class Brkga:
         best_fitness = population_fitness[population_indexes[0]]
 
         while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement):
-            next_population_chromosomes = self._generate_mutants(rng) + population_chromosomes[population_indexes[:self._num_elite]]
-
-            elite_parent_ranks, non_elite_parent_ranks = self._selection(self._num_non_elite - self._num_mutants, rng)
-            elite_parents = population_chromosomes[population_indexes[elite_parent_ranks]]
-            non_elite_parents = population_chromosomes[population_indexes[non_elite_parent_ranks]]
-            offspring = self._crossover(elite_parents, non_elite_parents, rng)
-            next_population_chromosomes = np.concatenate([next_population_chromosomes, offspring])
-
-            population_chromosomes, population_fitness = self._evaluate(next_population_chromosomes)
+            population_chromosomes, population_fitness = self._next_generation(population_chromosomes, population_fitness, population_indexes, rng)
             population_indexes = self._sort_population_indexes(population_fitness)
 
             current_generation += 1
@@ -101,7 +93,25 @@ class Brkga:
             else:
                 generations_without_improvement += 1
 
-        return 0
+        best_index = population_indexes[0]
+
+        return population_chromosomes[best_index], int(population_fitness[best_index])
+
+    def _next_generation(self, population_chromosomes: Population, population_fitness: Fitness, population_indexes: Indexes, rng: Rng) -> tuple[Population, Fitness]:
+        elite_indexes = population_indexes[:self._num_elite]
+        elite_chromosomes = population_chromosomes[elite_indexes]
+        elite_fitness = population_fitness[elite_indexes]
+
+        mutants = self._generate_mutants(rng)
+
+        elite_parent_ranks, non_elite_parent_ranks = self._selection(self._num_non_elite - self._num_mutants, rng)
+        elite_parents = population_chromosomes[population_indexes[elite_parent_ranks]]
+        non_elite_parents = population_chromosomes[population_indexes[non_elite_parent_ranks]]
+        offspring = self._crossover(elite_parents, non_elite_parents, rng)
+
+        new_chromosomes, new_fitness = self._evaluate(np.concatenate([mutants, offspring]))
+
+        return np.concatenate([elite_chromosomes, new_chromosomes]), np.concatenate([elite_fitness, new_fitness])
 
     def _stop_condition_is_met(self, current_generation: int, started_at: float, generations_without_improvement: int) -> bool:
         return (
