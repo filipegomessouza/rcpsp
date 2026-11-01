@@ -1,0 +1,127 @@
+import time
+import numpy as np
+from typing import Optional
+from src.BaseDecoder import BaseDecoder
+from src.Validator import Validator
+from src.types import Chromosome, Rng
+
+x: np.random.Generator = np.random.default_rng(42)
+
+class Brkga:
+    def __init__(
+        self,
+        decoder: BaseDecoder,
+        chromosome_size: int,
+        population_size: int,
+        elite_fraction: float,
+        mutant_fraction: float,
+        crossover_elite_fraction: float,
+        num_generations: Optional[int] = None,
+        num_iterations_without_improvement: Optional[int] = None,
+        time_limit_seconds: Optional[int] = None,
+    ):
+        self._decoder = decoder
+        self._chromosome_size = chromosome_size
+        self._population_size = population_size
+        self._elite_fraction = elite_fraction
+        self._mutant_fraction = mutant_fraction
+        self._crossover_elite_fraction = crossover_elite_fraction
+
+        self._num_elite = int(self._elite_fraction * self._population_size)
+        self._num_non_elite = self._population_size - self._num_elite
+        self._num_mutants = int(self._mutant_fraction * self._population_size)
+
+        self._num_generations = num_generations
+        self._num_iterations_without_improvement = num_iterations_without_improvement
+        self._time_limit_seconds = time_limit_seconds
+
+        self._validate_parameters()
+
+    def _validate_parameters(self):
+        validator = Validator()
+        validator.validate_positive_integer(self._chromosome_size, "chromosome_size")
+        validator.validate_positive_integer(self._population_size, "population_size")
+        validator.validate_percentage(self._elite_fraction, "elite_fraction")
+        validator.validate_percentage(self._mutant_fraction, "mutant_fraction")
+        validator.validate_percentage(self._crossover_elite_fraction, "crossover_elite_fraction")
+        validator.validate_sum_less_than_or_equal(self._elite_fraction, self._mutant_fraction, "elite_fraction", "mutant_fraction", 1.0)
+        validator.validate_positive_integer(int(self._elite_fraction * self._population_size), "num_elite")
+        validator.validate_positive_integer(self._population_size - int(self._elite_fraction * self._population_size), "num_non_elite")
+
+        if self._num_generations is not None:
+            validator.validate_positive_integer(self._num_generations, "num_generations")
+
+        if self._num_iterations_without_improvement is not None:
+            validator.validate_positive_integer(self._num_iterations_without_improvement, "num_iterations_without_improvement")
+
+        if self._time_limit_seconds is not None:
+            validator.validate_positive_integer(self._time_limit_seconds, "time_limit_seconds")
+
+    def _fitness(self, chromosome: Chromosome) -> int:
+        return self._decoder.decode(chromosome)[1]
+
+    def _sort_population_indexes_by_fitness(self, population_indexes: np.ndarray[int], population_fitness: np.ndarray[int]) -> np.ndarray[int]:
+        return population_indexes[np.argsort(population_fitness)]
+
+    def run(self, rng: Rng) -> int:
+        started_at = time.time()
+        current_generation = 0
+        iterations_without_improvement = 0
+
+        population_indexes = np.arange(self._population_size)
+        population_chromosomes = self._generate_initial_population(rng)
+        population_fitness = np.array([self._fitness(chromosome) for chromosome in population_chromosomes])
+        population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
+
+        best_fitness = population_fitness[population_indexes[0]]
+
+        while not self.stop_condition_is_met(current_generation, started_at, iterations_without_improvement):
+            next_population_chromosomes = self._generate_mutants(rng) + population_chromosomes[population_indexes[:self._num_elite]]
+
+            for _ in range(self._num_non_elite - self._num_mutants):
+                elite_parent_index, non_elite_parent_index = self._selection(rng)
+                offspring = self._crossover(elite_parent_index, non_elite_parent_index, population_chromosomes, population_indexes, rng)
+                next_population_chromosomes = np.concatenate([next_population_chromosomes, offspring])
+
+            population_chromosomes = next_population_chromosomes
+            population_fitness = np.array([self._fitness(chromosome) for chromosome in population_chromosomes])
+            population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
+
+            current_generation += 1
+
+            if population_fitness[population_indexes[0]] < best_fitness:
+                best_fitness = population_fitness[population_indexes[0]]
+                iterations_without_improvement = 0
+            else:
+                iterations_without_improvement += 1
+
+        return 0
+
+    def stop_condition_is_met(self, current_generation: int, started_at: int, iterations_without_improvement: int) -> bool:
+        return (
+            (self._num_generations is not None and current_generation >= self._num_generations) or
+            (self._time_limit_seconds is not None and (time.time() - started_at) >= self._time_limit_seconds) or
+            (self._num_iterations_without_improvement is not None and iterations_without_improvement >= self._num_iterations_without_improvement)
+        )
+
+    def _selection(self, rng: Rng) -> tuple[int, int]:
+        elite_parent_index = rng.integers(0, self._num_elite)
+        non_elite_parent_index = rng.integers(self._num_elite, self._population_size)
+
+        return int(elite_parent_index), int(non_elite_parent_index)
+
+    def _crossover(self, index_parent_1: int, index_parent_2: int, population_chromosomes: np.ndarray[Chromosome], population_indexes: np.ndarray[int], rng: Rng) -> Chromosome:
+        parent1 = population_chromosomes[population_indexes[index_parent_1]]
+        parent2 = population_chromosomes[population_indexes[index_parent_2]]
+        mask = rng.random(parent1.shape) < self._crossover_elite_fraction
+
+        return np.where(mask, parent1, parent2)
+
+    def _generate_initial_population(self, rng: Rng) -> np.ndarray[Chromosome]:
+        return self._generate_random_chromosomes(self._population_size, rng)
+
+    def _generate_mutants(self, rng: Rng) -> np.ndarray[Chromosome]:
+        return self._generate_random_chromosomes(self._num_mutants, rng)
+
+    def _generate_random_chromosomes(self, size: int, rng: Rng) -> np.ndarray[Chromosome]:
+        return rng.random((size, self._chromosome_size))
