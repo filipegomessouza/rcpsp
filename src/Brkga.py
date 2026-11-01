@@ -3,7 +3,7 @@ import numpy as np
 from typing import Optional
 from src.BaseDecoder import BaseDecoder
 from src.Validator import Validator
-from src.types import Chromosome, Rng
+from src.types import Chromosome, Fitness, Indexes, Population, Rng
 
 x: np.random.Generator = np.random.default_rng(42)
 
@@ -60,7 +60,7 @@ class Brkga:
     def _fitness(self, chromosome: Chromosome) -> int:
         return self._decoder.decode(chromosome)[1]
 
-    def _sort_population_indexes_by_fitness(self, population_indexes: np.ndarray[int], population_fitness: np.ndarray[int]) -> np.ndarray[int]:
+    def _sort_population_indexes_by_fitness(self, population_indexes: Indexes, population_fitness: Fitness) -> Indexes:
         return population_indexes[np.argsort(population_fitness)]
 
     def run(self, rng: Rng) -> int:
@@ -110,18 +110,18 @@ class Brkga:
 
         return int(elite_parent_index), int(non_elite_parent_index)
 
-    def _crossover(self, index_parent_1: int, index_parent_2: int, population_chromosomes: np.ndarray[Chromosome], population_indexes: np.ndarray[int], rng: Rng) -> Chromosome:
+    def _crossover(self, index_parent_1: int, index_parent_2: int, population_chromosomes: Population, population_indexes: Indexes, rng: Rng) -> Chromosome:
         parent1 = population_chromosomes[population_indexes[index_parent_1]]
         parent2 = population_chromosomes[population_indexes[index_parent_2]]
         mask = rng.random(parent1.shape) < self._crossover_elite_fraction
 
         return np.where(mask, parent1, parent2)
 
-    def _generate_initial_population(self, rng: Rng) -> np.ndarray[Chromosome]:
+    def _generate_initial_population(self, rng: Rng) -> Population:
         return self._generate_random_chromosomes(self._population_size, rng)
 
-    def _generate_mutants(self, rng: Rng) -> np.ndarray[Chromosome]:
+    def _generate_mutants(self, rng: Rng) -> Population:
         return self._generate_random_chromosomes(self._num_mutants, rng)
 
-    def _generate_random_chromosomes(self, size: int, rng: Rng) -> np.ndarray[Chromosome]:
+    def _generate_random_chromosomes(self, size: int, rng: Rng) -> Population:
         return rng.random((size, self._chromosome_size))
