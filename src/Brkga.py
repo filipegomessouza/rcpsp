@@ -61,8 +61,12 @@ class Brkga:
         if self._time_limit_seconds is not None:
             validator.validate_positive_number(self._time_limit_seconds, "time_limit_seconds")
 
-    def _fitness(self, chromosome: Chromosome) -> int:
-        return self._decoder.decode(chromosome)[1]
+    def _evaluate(self, population: Population) -> tuple[Population, Fitness]:
+        decoded = [self._decoder.decode(chromosome) for chromosome in population]
+        decoded_population = np.array([chromosome for chromosome, _ in decoded])
+        population_fitness = np.array([fitness for _, fitness in decoded])
+
+        return decoded_population, population_fitness
 
     def _sort_population_indexes_by_fitness(self, population_indexes: Indexes, population_fitness: Fitness) -> Indexes:
         return population_indexes[np.argsort(population_fitness)]
@@ -73,8 +77,7 @@ class Brkga:
         generations_without_improvement = 0
 
         population_indexes = np.arange(self._population_size)
-        population_chromosomes = self._generate_initial_population(rng)
-        population_fitness = np.array([self._fitness(chromosome) for chromosome in population_chromosomes])
+        population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(rng))
         population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
 
         best_fitness = population_fitness[population_indexes[0]]
@@ -87,8 +90,7 @@ class Brkga:
                 offspring = self._crossover(elite_parent_index, non_elite_parent_index, population_chromosomes, population_indexes, rng)
                 next_population_chromosomes = np.concatenate([next_population_chromosomes, offspring])
 
-            population_chromosomes = next_population_chromosomes
-            population_fitness = np.array([self._fitness(chromosome) for chromosome in population_chromosomes])
+            population_chromosomes, population_fitness = self._evaluate(next_population_chromosomes)
             population_indexes = self._sort_population_indexes_by_fitness(population_indexes, population_fitness)
 
             current_generation += 1
