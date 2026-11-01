@@ -1,0 +1,114 @@
+from pathlib import Path
+import numpy as np
+import pytest
+from src.InstanceReader import InstanceReader
+from src.Instance import Instance
+
+INSTANCES_DIR = Path(__file__).parent.parent / "instances"
+
+SAMPLE_INSTANCE = """\
+************************************************************************
+file with basedata            : sample.bas
+initial value random generator: 1
+************************************************************************
+projects                      :  1
+jobs (incl. supersource/sink ):  5
+horizon                       :  12
+RESOURCES
+  - renewable                 :  2   R
+  - nonrenewable              :  0   N
+  - doubly constrained        :  0   D
+************************************************************************
+PROJECT INFORMATION:
+pronr.  #jobs rel.date duedate tardcost  MPM-Time
+    1      3      0        7        0        7
+************************************************************************
+PRECEDENCE RELATIONS:
+jobnr.    #modes  #successors   successors
+   1        1          2           2   3
+   2        1          1           4
+   3        1          1           4
+   4        1          1           5
+   5        1          0
+************************************************************************
+REQUESTS/DURATIONS:
+jobnr. mode duration  R 1  R 2
+------------------------------------------------------------------------
+  1      1     0       0    0
+  2      1     3       2    1
+  3      1     4       1    3
+  4      1     5       0    2
+  5      1     0       0    0
+************************************************************************
+RESOURCEAVAILABILITIES:
+  R 1  R 2
+    3    4
+************************************************************************
+"""
+
+def write_instance(tmp_path: Path, content: str) -> Path:
+    path = tmp_path / "instance.sm"
+    path.write_text(content)
+
+    return path
+
+def neighbors(values: np.ndarray, offsets: np.ndarray, task: int) -> list[int]:
+    return list(values[offsets[task]:offsets[task + 1]])
+
+@pytest.fixture
+def instance(tmp_path: Path) -> Instance:
+    return InstanceReader().read(write_instance(tmp_path, SAMPLE_INSTANCE))
+
+def test_read_returns_horizon(instance: Instance) -> None:
+    assert instance.horizon == 12
+
+def test_read_returns_durations_and_resources(instance: Instance) -> None:
+    assert list(instance.durations) == [0, 3, 4, 5, 0]
+    assert instance.resources.tolist() == [[0, 0], [2, 1], [1, 3], [0, 2], [0, 0]]
+
+def test_read_returns_available_resources(instance: Instance) -> None:
+    assert list(instance.available_resources) == [3, 4]
+
+def test_read_returns_zero_indexed_successors(instance: Instance) -> None:
+    successors = [neighbors(instance.successors, instance.successors_offsets, task) for task in range(5)]
+
+    assert successors == [[1, 2], [3], [3], [4], []]
+
+def test_read_returns_zero_indexed_predecessors(instance: Instance) -> None:
+    predecessors = [neighbors(instance.predecessors, instance.predecessors_offsets, task) for task in range(5)]
+
+    assert predecessors == [[], [0], [0], [1, 2], [3]]
+
+def test_read_returns_int64_arrays(instance: Instance) -> None:
+    arrays = [value for value in instance if isinstance(value, np.ndarray)]
+
+    assert len(arrays) == 7
+    assert all(array.dtype == np.int64 for array in arrays)
+
+@pytest.mark.parametrize("old, new, message", [
+    ("  - nonrenewable              :  0   N", "  - nonrenewable              :  1   N", "renewable resources"),
+    ("   2        1          1           4", "   2        2          1           4", "single-mode"),
+    ("   2        1          1           4", "   2        1          2           4", "declares 2 successors"),
+    ("   2        1          1           4", "   2        1          1           9", "outside the range"),
+    ("  3      1     4       1    3", "  3      1     4       1", "has 1 resources, expected 2"),
+    ("  4      1     5       0    2", "  6      1     5       0    2", "tasks 1 to 5 in order"),
+    ("    3    4", "    3", "RESOURCEAVAILABILITIES"),
+    ("horizon                       :  12\n", "", "horizon"),
+])
+def test_read_rejects_invalid_instances(tmp_path: Path, old: str, new: str, message: str) -> None:
+    assert old in SAMPLE_INSTANCE
+    path = write_instance(tmp_path, SAMPLE_INSTANCE.replace(old, new))
+
+    with pytest.raises(ValueError, match=message):
+        InstanceReader().read(path)
+
+@pytest.mark.parametrize("path", sorted(INSTANCES_DIR.glob("*/*.sm")), ids=lambda path: path.name)
+def test_read_parses_psplib_instances(path: Path) -> None:
+    instance = InstanceReader().read(path)
+    num_tasks = len(instance.durations)
+
+    assert instance.resources.shape == (num_tasks, len(instance.available_resources))
+    assert instance.successors_offsets[-1] == len(instance.successors) == len(instance.predecessors)
+    assert neighbors(instance.predecessors, instance.predecessors_offsets, 0) == []
+    assert neighbors(instance.successors, instance.successors_offsets, num_tasks - 1) == []
+    assert np.all(instance.resources <= instance.available_resources)
