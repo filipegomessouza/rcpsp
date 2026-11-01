@@ -25,26 +25,26 @@ class Brkga:
         self._mutant_fraction = mutant_fraction
         self._elite_inheritance_probability = elite_inheritance_probability
 
-        self._num_elite = int(self._elite_fraction * self._population_size)
-        self._num_non_elite = self._population_size - self._num_elite
-        self._num_mutants = int(self._mutant_fraction * self._population_size)
-
         self._num_generations = num_generations
         self._num_generations_without_improvement = num_generations_without_improvement
         self._time_limit_seconds = time_limit_seconds
 
-        self._validate_parameters()
-
-    def _validate_parameters(self):
         validator = Validator()
+        self._validate_parameters(validator)
+
+        self._num_elite = int(self._elite_fraction * self._population_size)
+        self._num_non_elite = self._population_size - self._num_elite
+        self._num_mutants = int(self._mutant_fraction * self._population_size)
+
+        self._validate_population_partition(validator)
+
+    def _validate_parameters(self, validator: Validator) -> None:
         validator.validate_positive_integer(self._chromosome_size, "chromosome_size")
         validator.validate_positive_integer(self._population_size, "population_size")
         validator.validate_percentage(self._elite_fraction, "elite_fraction")
         validator.validate_percentage(self._mutant_fraction, "mutant_fraction")
         validator.validate_percentage(self._elite_inheritance_probability, "elite_inheritance_probability")
         validator.validate_sum_less_than_or_equal(self._elite_fraction, self._mutant_fraction, "elite_fraction", "mutant_fraction", 1.0)
-        validator.validate_positive_integer(int(self._elite_fraction * self._population_size), "num_elite")
-        validator.validate_positive_integer(self._population_size - int(self._elite_fraction * self._population_size), "num_non_elite")
 
         validator.validate_at_least_one_defined({
             "num_generations": self._num_generations,
@@ -60,6 +60,10 @@ class Brkga:
 
         if self._time_limit_seconds is not None:
             validator.validate_positive_number(self._time_limit_seconds, "time_limit_seconds")
+
+    def _validate_population_partition(self, validator: Validator) -> None:
+        validator.validate_positive_integer(self._num_elite, "num_elite")
+        validator.validate_positive_integer(self._num_non_elite, "num_non_elite")
 
     def _evaluate(self, population: Population) -> tuple[Population, Fitness]:
         decoded = [self._decoder.decode(chromosome) for chromosome in population]
