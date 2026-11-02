@@ -2,6 +2,7 @@ import time
 import numpy as np
 from typing import Optional
 from src.BaseDecoder import BaseDecoder
+from src.Instance import Instance
 from src.Validator import Validator
 from src.types import Chromosome, Fitness, Indexes, Population, Rng
 
@@ -9,7 +10,6 @@ class Brkga:
     def __init__(
         self,
         decoder: BaseDecoder,
-        chromosome_size: int,
         population_size: int,
         elite_fraction: float,
         mutant_fraction: float,
@@ -19,7 +19,6 @@ class Brkga:
         time_limit_seconds: Optional[float] = None,
     ):
         self._decoder = decoder
-        self._chromosome_size = chromosome_size
         self._population_size = population_size
         self._elite_fraction = elite_fraction
         self._mutant_fraction = mutant_fraction
@@ -39,7 +38,6 @@ class Brkga:
         self._validate_population_partition(validator)
 
     def _validate_parameters(self, validator: Validator) -> None:
-        validator.validate_positive_integer(self._chromosome_size, "chromosome_size")
         validator.validate_positive_integer(self._population_size, "population_size")
         validator.validate_percentage(self._elite_fraction, "elite_fraction")
         validator.validate_percentage(self._mutant_fraction, "mutant_fraction")
@@ -65,24 +63,28 @@ class Brkga:
         validator.validate_positive_integer(self._num_elite, "num_elite")
         validator.validate_positive_integer(self._num_non_elite, "num_non_elite")
 
-    def _evaluate(self, population: Population) -> tuple[Population, Fitness]:
-        return self._decoder.decode_population(population)
+    def _chromosome_size(self, instance: Instance) -> int:
+        return len(instance.durations) - 2
+
+    def _evaluate(self, population: Population, instance: Instance) -> tuple[Population, Fitness]:
+        return self._decoder.decode_population(population, instance)
 
     def _sort_population_indexes(self, population_fitness: Fitness) -> Indexes:
         return np.argsort(population_fitness)
 
-    def run(self, rng: Rng) -> tuple[Chromosome, int]:
+    def run(self, instance: Instance, rng: Rng) -> tuple[Chromosome, int]:
         started_at = time.perf_counter()
+        chromosome_size = self._chromosome_size(instance)
         current_generation = 0
         generations_without_improvement = 0
 
-        population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(rng))
+        population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(chromosome_size, rng), instance)
         population_indexes = self._sort_population_indexes(population_fitness)
 
         best_fitness = population_fitness[population_indexes[0]]
 
         while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement):
-            population_chromosomes, population_fitness = self._next_generation(population_chromosomes, population_fitness, population_indexes, rng)
+            population_chromosomes, population_fitness = self._next_generation(population_chromosomes, population_fitness, population_indexes, instance, chromosome_size, rng)
             population_indexes = self._sort_population_indexes(population_fitness)
 
             current_generation += 1
@@ -97,19 +99,19 @@ class Brkga:
 
         return population_chromosomes[best_index], int(population_fitness[best_index])
 
-    def _next_generation(self, population_chromosomes: Population, population_fitness: Fitness, population_indexes: Indexes, rng: Rng) -> tuple[Population, Fitness]:
+    def _next_generation(self, population_chromosomes: Population, population_fitness: Fitness, population_indexes: Indexes, instance: Instance, chromosome_size: int, rng: Rng) -> tuple[Population, Fitness]:
         elite_indexes = population_indexes[:self._num_elite]
         elite_chromosomes = population_chromosomes[elite_indexes]
         elite_fitness = population_fitness[elite_indexes]
 
-        mutants = self._generate_mutants(rng)
+        mutants = self._generate_mutants(chromosome_size, rng)
 
         elite_parent_ranks, non_elite_parent_ranks = self._selection(self._num_non_elite - self._num_mutants, rng)
         elite_parents = population_chromosomes[population_indexes[elite_parent_ranks]]
         non_elite_parents = population_chromosomes[population_indexes[non_elite_parent_ranks]]
         offspring = self._crossover(elite_parents, non_elite_parents, rng)
 
-        new_chromosomes, new_fitness = self._evaluate(np.concatenate([mutants, offspring]))
+        new_chromosomes, new_fitness = self._evaluate(np.concatenate([mutants, offspring]), instance)
 
         return np.concatenate([elite_chromosomes, new_chromosomes]), np.concatenate([elite_fitness, new_fitness])
 
@@ -131,11 +133,11 @@ class Brkga:
 
         return np.where(mask, elite_parents, non_elite_parents)
 
-    def _generate_initial_population(self, rng: Rng) -> Population:
-        return self._generate_random_chromosomes(self._population_size, rng)
+    def _generate_initial_population(self, chromosome_size: int, rng: Rng) -> Population:
+        return self._generate_random_chromosomes(self._population_size, chromosome_size, rng)
 
-    def _generate_mutants(self, rng: Rng) -> Population:
-        return self._generate_random_chromosomes(self._num_mutants, rng)
+    def _generate_mutants(self, chromosome_size: int, rng: Rng) -> Population:
+        return self._generate_random_chromosomes(self._num_mutants, chromosome_size, rng)
 
-    def _generate_random_chromosomes(self, size: int, rng: Rng) -> Population:
-        return rng.random((size, self._chromosome_size))
+    def _generate_random_chromosomes(self, size: int, chromosome_size: int, rng: Rng) -> Population:
+        return rng.random((size, chromosome_size))

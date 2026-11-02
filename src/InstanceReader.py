@@ -10,6 +10,7 @@ class InstanceReader:
         lines = [line.strip() for line in Path(path).read_text().splitlines()]
 
         num_tasks = self._read_header_value(lines, "jobs (incl. supersource/sink )")
+        self._validate_num_tasks(num_tasks)
         horizon = self._read_header_value(lines, "horizon")
         num_resources = self._read_header_value(lines, "- renewable")
         self._validate_only_renewable_resources(lines)
@@ -39,6 +40,10 @@ class InstanceReader:
                 return int(line.split(":")[1].split()[0])
 
         raise ValueError(f"Header '{key}' not found.")
+
+    def _validate_num_tasks(self, num_tasks: int) -> None:
+        if num_tasks < 3:
+            raise ValueError(f"The instance must have at least 3 tasks (source, sink and one real task), but has {num_tasks}.")
 
     def _validate_only_renewable_resources(self, lines: list[str]) -> None:
         for key in ("- nonrenewable", "- doubly constrained"):

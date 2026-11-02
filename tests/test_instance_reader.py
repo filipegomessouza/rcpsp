@@ -94,6 +94,7 @@ def test_read_returns_int64_arrays(instance: Instance) -> None:
     ("  4      1     5       0    2", "  6      1     5       0    2", "tasks 1 to 5 in order"),
     ("    3    4", "    3", "RESOURCEAVAILABILITIES"),
     ("horizon                       :  12\n", "", "horizon"),
+    ("jobs (incl. supersource/sink ):  5", "jobs (incl. supersource/sink ):  2", "at least 3 tasks"),
 ])
 def test_read_rejects_invalid_instances(tmp_path: Path, old: str, new: str, message: str) -> None:
     assert old in SAMPLE_INSTANCE
