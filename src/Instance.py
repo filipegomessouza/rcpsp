@@ -6,6 +6,7 @@ class Instance(NamedTuple):
     """Single-mode RCPSP instance as a struct of arrays. Tasks are 0-indexed, including the dummy source and sink.
 
     Precedences are stored in CSR format: the successors of task i are successors[successors_offsets[i]:successors_offsets[i + 1]].
+    predecessors_tasks[k] is the task that has predecessors[k] as a predecessor.
     """
     horizon: int
     durations: npt.NDArray[np.int64]            # (num_tasks,)
@@ -15,3 +16,4 @@ class Instance(NamedTuple):
     successors_offsets: npt.NDArray[np.int64]   # (num_tasks + 1,)
     predecessors: npt.NDArray[np.int64]         # (num_precedences,)
     predecessors_offsets: npt.NDArray[np.int64] # (num_tasks + 1,)
+    predecessors_tasks: npt.NDArray[np.int64]   # (num_precedences,)

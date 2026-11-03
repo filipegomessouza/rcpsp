@@ -22,6 +22,7 @@ class InstanceReader:
         predecessors_by_task = self._invert_precedences(successors_by_task)
         successors, successors_offsets = self._to_csr(successors_by_task)
         predecessors, predecessors_offsets = self._to_csr(predecessors_by_task)
+        predecessors_tasks = self._csr_owners(predecessors_offsets)
 
         return Instance(
             horizon=horizon,
@@ -32,6 +33,7 @@ class InstanceReader:
             successors_offsets=successors_offsets,
             predecessors=predecessors,
             predecessors_offsets=predecessors_offsets,
+            predecessors_tasks=predecessors_tasks,
         )
 
     def _read_header_value(self, lines: list[str], key: str) -> int:
@@ -136,3 +138,7 @@ class InstanceReader:
         values = np.array([neighbor for neighbors in adjacency for neighbor in neighbors], dtype=np.int64)
 
         return values, offsets
+
+    def _csr_owners(self, offsets: npt.NDArray[np.int64]) -> npt.NDArray[np.int64]:
+        """Returns, for each CSR value, the index of the row (task) it belongs to."""
+        return np.repeat(np.arange(len(offsets) - 1, dtype=np.int64), np.diff(offsets))

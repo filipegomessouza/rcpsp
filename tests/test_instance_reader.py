@@ -79,10 +79,13 @@ def test_read_returns_zero_indexed_predecessors(instance: Instance) -> None:
 
     assert predecessors == [[], [0], [0], [1, 2], [3]]
 
+def test_read_returns_task_of_each_predecessor_entry(instance: Instance) -> None:
+    assert list(instance.predecessors_tasks) == [1, 2, 3, 3, 4]
+
 def test_read_returns_int64_arrays(instance: Instance) -> None:
     arrays = [value for value in instance if isinstance(value, np.ndarray)]
 
-    assert len(arrays) == 7
+    assert len(arrays) == 8
     assert all(array.dtype == np.int64 for array in arrays)
 
 @pytest.mark.parametrize("old, new, message", [
@@ -109,7 +112,7 @@ def test_read_parses_psplib_instances(path: Path) -> None:
     num_tasks = len(instance.durations)
 
     assert instance.resources.shape == (num_tasks, len(instance.available_resources))
-    assert instance.successors_offsets[-1] == len(instance.successors) == len(instance.predecessors)
+    assert instance.successors_offsets[-1] == len(instance.successors) == len(instance.predecessors) == len(instance.predecessors_tasks)
     assert neighbors(instance.predecessors, instance.predecessors_offsets, 0) == []
     assert neighbors(instance.successors, instance.successors_offsets, num_tasks - 1) == []
     assert np.all(instance.resources <= instance.available_resources)

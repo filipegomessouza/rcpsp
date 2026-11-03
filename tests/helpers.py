@@ -14,4 +14,5 @@ def make_instance(num_tasks: int) -> Instance:
         successors_offsets=np.zeros(num_tasks + 1, dtype=np.int64),
         predecessors=empty,
         predecessors_offsets=np.zeros(num_tasks + 1, dtype=np.int64),
+        predecessors_tasks=empty,
     )
