@@ -16,7 +16,6 @@ class Decoder(BaseDecoder):
         scheduled = np.zeros(total_tasks, dtype=bool)
         available_resources = self._available_resources(instance)
 
-        finish_times[0] = 0
         scheduled[0] = True
 
         for _ in range(1, total_tasks - 1):
