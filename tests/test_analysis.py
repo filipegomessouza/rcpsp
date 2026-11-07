@@ -12,14 +12,28 @@ j301_1,2,3,50,5.0,50,False
 """
 
 HISTORY = """\
-instance,run,num_generation,best_makespan,best_known_makespan
-j301_1,1,0,50,43
-j301_1,1,1,47,43
-j301_1,1,2,45,43
-j301_1,2,0,52,43
-j301_1,2,1,44,43
-j302_1,1,0,60,55
-j302_1,1,1,58,55
+instance,run,num_generation,best_makespan,best_known_makespan,elapsed_seconds
+j301_1,1,0,50,43,0.1
+j301_1,1,1,47,43,0.2
+j301_1,1,2,45,43,0.3
+j301_1,2,0,52,43,0.1
+j301_1,2,1,44,43,0.2
+j302_1,1,0,60,55,0.1
+j302_1,1,1,58,55,0.2
+"""
+
+# Run 1 reaches 45 at generation 2 (1.5s), run 2 never reaches it and run 3 reaches it at generation 1 (0.4s) and stays there.
+TTT_HISTORY = """\
+instance,run,num_generation,best_makespan,best_known_makespan,elapsed_seconds
+j301_1,1,0,50,43,0.5
+j301_1,1,1,47,43,1.0
+j301_1,1,2,45,43,1.5
+j301_1,2,0,52,43,0.2
+j301_1,2,1,46,43,0.6
+j301_1,3,0,48,43,0.1
+j301_1,3,1,45,43,0.4
+j301_1,3,2,44,43,0.9
+j302_1,1,0,40,38,0.1
 """
 
 @pytest.fixture
@@ -104,3 +118,42 @@ def test_convergence_figure_plots_only_the_requested_run(history_path: Path) -> 
 def test_convergence_plot_rejects_missing_instance_or_run(tmp_path: Path, history_path: Path, instance: str, run: int) -> None:
     with pytest.raises(ValueError, match=f"'{instance}' run {run}"):
         Analysis().convergence_plot(history_path, instance, run, tmp_path / "convergence.png")
+
+@pytest.fixture
+def ttt_history_path(tmp_path: Path) -> Path:
+    path = tmp_path / "ttt_history.csv"
+    path.write_text(TTT_HISTORY)
+
+    return path
+
+def test_times_to_target_returns_sorted_time_of_first_generation_reaching_target(ttt_history_path: Path) -> None:
+    history = pd.read_csv(ttt_history_path)
+
+    times = Analysis()._times_to_target(history[history["instance"] == "j301_1"], 45)
+
+    assert list(times) == [0.4, 1.5]
+
+def test_ttt_figure_plots_times_against_probabilities_over_all_runs() -> None:
+    axes = Analysis()._ttt_figure(pd.Series([0.4, 1.5]), 3, "j301_1", 45).axes[0]
+    (line,) = axes.get_lines()
+
+    assert list(line.get_xdata()) == [0.4, 1.5]
+    assert list(line.get_ydata()) == pytest.approx([0.5 / 3, 1.5 / 3])
+    assert line.get_linestyle() == "-"
+    assert axes.get_xscale() == "log"
+    assert axes.get_title() == "j301_1 - target 45"
+
+def test_ttt_plot_saves_image(tmp_path: Path, ttt_history_path: Path) -> None:
+    output_path = tmp_path / "plots" / "ttt.png"
+
+    Analysis().ttt_plot(ttt_history_path, "j301_1", 45, output_path)
+
+    assert output_path.read_bytes().startswith(b"\x89PNG")
+
+@pytest.mark.parametrize("instance, target_makespan, message", [
+    ("j303_1", 45, "No history for instance 'j303_1'"),
+    ("j301_1", 43, "No run of instance 'j301_1' reached makespan 43"),
+])
+def test_ttt_plot_rejects_missing_instance_or_unreached_target(tmp_path: Path, ttt_history_path: Path, instance: str, target_makespan: int, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        Analysis().ttt_plot(ttt_history_path, instance, target_makespan, tmp_path / "ttt.png")

@@ -7,9 +7,10 @@ from src.InstanceReader import InstanceReader
 from src.Runner import Runner
 
 INSTANCE_DIRECTORIES = [
-    Path("instances/j30"),
-    Path("instances/j60"),
-    Path("instances/j120"),
+    # Path("instances/j30"),
+    # Path("instances/j60"),
+    # Path("instances/j120"),
+    Path("instances/test"),
 ]
 
 RESULTS_DIRECTORY = Path("results")
@@ -26,7 +27,7 @@ brkga = Brkga(
 )
 
 reader = InstanceReader(BestKnownSolutions.from_directory("lower_bounds"))
-runner = Runner(brkga, num_runs=5, base_seed=42)
+runner = Runner(brkga, num_runs=200, base_seed=42)
 analysis = Analysis()
 
 for directory in INSTANCE_DIRECTORIES:

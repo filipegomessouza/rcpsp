@@ -86,6 +86,17 @@ def test_run_writes_history_of_every_generation_of_every_run(tmp_path: Path) -> 
     assert list(history["num_generation"]) == [0, 1, 2] * 4
     assert list(history["best_known_makespan"]) == [10] * 6 + [12] * 6
 
+def test_run_history_records_elapsed_time_of_each_generation(tmp_path: Path) -> None:
+    runs, history = run_with_history(tmp_path)
+
+    for (instance, run), run_history in history.groupby(["instance", "run"]):
+        elapsed_seconds = list(run_history["elapsed_seconds"])
+        time_seconds = runs[(runs["instance"] == instance) & (runs["run"] == run)]["time_seconds"].iloc[0]
+
+        assert elapsed_seconds[0] >= 0
+        assert elapsed_seconds == sorted(elapsed_seconds)
+        assert elapsed_seconds[-1] <= time_seconds
+
 def test_run_history_ends_at_makespan_of_each_run(tmp_path: Path) -> None:
     runs, history = run_with_history(tmp_path)
     last_generations = history[history["num_generation"] == NUM_GENERATIONS]

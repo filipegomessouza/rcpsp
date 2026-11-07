@@ -15,7 +15,7 @@ class Runner:
     """
 
     COLUMNS = ["instance", "run", "seed", "makespan", "time_seconds", "best_known_makespan", "is_proven_optimal"]
-    HISTORY_COLUMNS = ["instance", "run", "num_generation", "best_makespan", "best_known_makespan"]
+    HISTORY_COLUMNS = ["instance", "run", "num_generation", "best_makespan", "best_known_makespan", "elapsed_seconds"]
 
     def __init__(self, brkga: Brkga, num_runs: int, base_seed: int):
         Validator().validate_positive_integer(num_runs, "num_runs")
@@ -55,12 +55,12 @@ class Runner:
             csv.DictWriter(file, fieldnames=columns).writerows(rows)
 
     def _run_once(self, instance: Instance, run: int, seed: int, record_history: bool) -> tuple[dict[str, object], list[dict[str, object]]]:
-        history: list[tuple[int, int]] = []
+        history: list[tuple[int, int, float]] = []
+        started_at = time.perf_counter()
 
         def on_generation(num_generation: int, best_makespan: int) -> None:
-            history.append((num_generation, best_makespan))
+            history.append((num_generation, best_makespan, time.perf_counter() - started_at))
 
-        started_at = time.perf_counter()
         _, makespan = self._brkga.run(instance, np.random.default_rng(seed), on_generation if record_history else None)
         time_seconds = time.perf_counter() - started_at
 
@@ -81,8 +81,9 @@ class Runner:
                 "num_generation": num_generation,
                 "best_makespan": best_makespan,
                 "best_known_makespan": instance.best_known_makespan,
+                "elapsed_seconds": elapsed_seconds,
             }
-            for num_generation, best_makespan in history
+            for num_generation, best_makespan, elapsed_seconds in history
         ]
 
         return row, history_rows
