@@ -63,7 +63,7 @@ def make_brkga(decoder: BaseDecoder | None = None, **kwargs: object) -> Brkga:
     }
     params.update(kwargs)
 
-    if not any(key in params for key in ("num_generations", "num_generations_without_improvement", "time_limit_seconds", "target_gap")):
+    if not any(key in params for key in ("num_generations", "num_generations_without_improvement", "time_limit_seconds", "target_gap", "num_evaluations")):
         params["num_generations"] = 10
 
     return Brkga(**params)
@@ -87,13 +87,15 @@ def test_constructor_computes_population_partitions() -> None:
     {"time_limit_seconds": 0.5},
     {"target_gap": 0},
     {"target_gap": 0.05},
+    {"num_evaluations": POPULATION_SIZE},
+    {"num_evaluations": np.int64(1000)},
     {"population_size": np.int64(10), "num_generations": np.int64(1)},
 ])
 def test_constructor_accepts_valid_parameters(kwargs: dict[str, object]) -> None:
     make_brkga(**kwargs)
 
 def test_constructor_requires_at_least_one_stop_condition() -> None:
-    with pytest.raises(ValueError, match="num_generations, num_generations_without_improvement, time_limit_seconds, target_gap"):
+    with pytest.raises(ValueError, match="num_generations, num_generations_without_improvement, time_limit_seconds, target_gap, num_evaluations"):
         Brkga(SortingDecoder(), POPULATION_SIZE, ELITE_FRACTION, MUTANT_FRACTION, ELITE_INHERITANCE_PROBABILITY)
 
 @pytest.mark.parametrize("kwargs, field", [
@@ -105,6 +107,8 @@ def test_constructor_requires_at_least_one_stop_condition() -> None:
     ({"num_generations": 0}, "num_generations"),
     ({"num_generations_without_improvement": 0}, "num_generations_without_improvement"),
     ({"target_gap": -0.1}, "target_gap"),
+    ({"num_evaluations": 0}, "num_evaluations"),
+    ({"num_evaluations": POPULATION_SIZE - 1}, "num_evaluations must be greater than or equal to population_size"),
 ])
 def test_constructor_rejects_invalid_parameters(kwargs: dict[str, object], field: str) -> None:
     with pytest.raises(ValueError, match=field):
@@ -304,3 +308,24 @@ def test_run_notifies_only_initial_population_when_target_is_reached_immediately
     make_brkga(ConstantDecoder(), num_generations=100, target_gap=0).run(instance, rng, lambda num_generation, best_makespan: history.append((num_generation, best_makespan)))
 
     assert history == [(0, 42)]
+
+def test_run_stops_when_num_evaluations_is_reached(rng: Rng) -> None:
+    decoder = SortingDecoder()
+
+    make_brkga(decoder, num_evaluations=POPULATION_SIZE + 3 * NUM_NON_ELITE).run(INSTANCE, rng)
+
+    assert decoder.calls == POPULATION_SIZE + 3 * NUM_NON_ELITE
+
+def test_run_finishes_the_generation_that_exceeds_num_evaluations(rng: Rng) -> None:
+    decoder = SortingDecoder()
+
+    make_brkga(decoder, num_evaluations=POPULATION_SIZE + 2 * NUM_NON_ELITE + 1).run(INSTANCE, rng)
+
+    assert decoder.calls == POPULATION_SIZE + 3 * NUM_NON_ELITE
+
+def test_run_with_num_evaluations_equal_to_population_size_evaluates_only_initial_population(rng: Rng) -> None:
+    decoder = SortingDecoder()
+
+    make_brkga(decoder, num_evaluations=POPULATION_SIZE).run(INSTANCE, rng)
+
+    assert decoder.calls == POPULATION_SIZE

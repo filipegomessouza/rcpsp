@@ -18,6 +18,7 @@ class Brkga:
         num_generations_without_improvement: Optional[int] = None,
         time_limit_seconds: Optional[float] = None,
         target_gap: Optional[float] = None,
+        num_evaluations: Optional[int] = None,
     ):
         self._decoder = decoder
         self._population_size = population_size
@@ -29,6 +30,7 @@ class Brkga:
         self._num_generations_without_improvement = num_generations_without_improvement
         self._time_limit_seconds = time_limit_seconds
         self._target_gap = target_gap
+        self._num_evaluations = num_evaluations
 
         validator = Validator()
         self._validate_parameters(validator)
@@ -51,6 +53,7 @@ class Brkga:
             "num_generations_without_improvement": self._num_generations_without_improvement,
             "time_limit_seconds": self._time_limit_seconds,
             "target_gap": self._target_gap,
+            "num_evaluations": self._num_evaluations,
         })
 
         if self._num_generations is not None:
@@ -64,6 +67,10 @@ class Brkga:
 
         if self._target_gap is not None:
             validator.validate_non_negative_number(self._target_gap, "target_gap")
+
+        if self._num_evaluations is not None:
+            validator.validate_positive_integer(self._num_evaluations, "num_evaluations")
+            validator.validate_greater_than_or_equal(self._num_evaluations, self._population_size, "num_evaluations", "population_size")
 
     def _validate_population_partition(self, validator: Validator) -> None:
         validator.validate_positive_integer(self._num_elite, "num_elite")
@@ -89,6 +96,7 @@ class Brkga:
         chromosome_size = self._chromosome_size(instance)
         current_generation = 0
         generations_without_improvement = 0
+        num_evaluations = self._population_size
         target_fitness = self._target_fitness(instance)
 
         population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(chromosome_size, rng), instance)
@@ -97,11 +105,12 @@ class Brkga:
         best_fitness = population_fitness[population_indexes[0]]
         self._notify_generation(on_generation, current_generation, best_fitness)
 
-        while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement, best_fitness, target_fitness):
+        while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement, best_fitness, target_fitness, num_evaluations):
             population_chromosomes, population_fitness = self._next_generation(population_chromosomes, population_fitness, population_indexes, instance, chromosome_size, rng)
             population_indexes = self._sort_population_indexes(population_fitness)
 
             current_generation += 1
+            num_evaluations += self._num_non_elite
 
             if population_fitness[population_indexes[0]] < best_fitness:
                 best_fitness = population_fitness[population_indexes[0]]
@@ -135,10 +144,11 @@ class Brkga:
 
         return np.concatenate([elite_chromosomes, new_chromosomes]), np.concatenate([elite_fitness, new_fitness])
 
-    def _stop_condition_is_met(self, current_generation: int, started_at: float, generations_without_improvement: int, best_fitness: int, target_fitness: Optional[float]) -> bool:
+    def _stop_condition_is_met(self, current_generation: int, started_at: float, generations_without_improvement: int, best_fitness: int, target_fitness: Optional[float], num_evaluations: int) -> bool:
         return (
             (target_fitness is not None and best_fitness <= target_fitness) or
             (self._num_generations is not None and current_generation >= self._num_generations) or
+            (self._num_evaluations is not None and num_evaluations >= self._num_evaluations) or
             (self._num_generations_without_improvement is not None and generations_without_improvement >= self._num_generations_without_improvement) or
             (self._time_limit_seconds is not None and (time.perf_counter() - started_at) >= self._time_limit_seconds)
         )

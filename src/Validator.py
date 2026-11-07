@@ -24,6 +24,10 @@ class Validator:
         if value1 + value2 > sum_value:
             raise ValueError(f"The sum of {field_name1} and {field_name2} must be less than or equal to {sum_value}.")
 
+    def validate_greater_than_or_equal(self, value: float|int, minimum: float|int, field_name: str, minimum_field_name: str) -> None:
+        if value < minimum:
+            raise ValueError(f"Value for field {field_name} must be greater than or equal to {minimum_field_name} ({minimum}).")
+
     def validate_at_least_one_defined(self, fields: dict[str, object]) -> None:
         if all(value is None for value in fields.values()):
             raise ValueError(f"At least one of the fields {', '.join(fields)} must be defined.")

@@ -49,6 +49,14 @@ def test_validate_sum_less_than_or_equal_rejects_sum_above_limit(validator: Vali
     with pytest.raises(ValueError, match="a and b"):
         validator.validate_sum_less_than_or_equal(0.6, 0.5, "a", "b", 1.0)
 
+@pytest.mark.parametrize("value", [10, 11, 10.5])
+def test_validate_greater_than_or_equal_accepts_values_from_minimum(validator: Validator, value: float | int) -> None:
+    validator.validate_greater_than_or_equal(value, 10, "a", "b")
+
+def test_validate_greater_than_or_equal_rejects_values_below_minimum(validator: Validator) -> None:
+    with pytest.raises(ValueError, match=r"a must be greater than or equal to b \(10\)"):
+        validator.validate_greater_than_or_equal(9, 10, "a", "b")
+
 def test_validate_at_least_one_defined_accepts_one_defined_field(validator: Validator) -> None:
     validator.validate_at_least_one_defined({"a": None, "b": 0})
 
