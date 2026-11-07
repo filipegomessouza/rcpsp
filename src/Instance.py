@@ -17,3 +17,5 @@ class Instance(NamedTuple):
     predecessors: npt.NDArray[np.int64]         # (num_precedences,)
     predecessors_offsets: npt.NDArray[np.int64] # (num_tasks + 1,)
     predecessors_tasks: npt.NDArray[np.int64]   # (num_precedences,)
+    best_known_makespan: int                    # upper bound; equals the optimal makespan when is_proven_optimal
+    is_proven_optimal: bool

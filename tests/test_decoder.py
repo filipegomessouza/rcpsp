@@ -1,11 +1,13 @@
 from pathlib import Path
 import numpy as np
 import pytest
+from src.BestKnownSolutions import BestKnownSolution, BestKnownSolutions
 from src.Decoder import Decoder
 from src.Instance import Instance
 from src.InstanceReader import InstanceReader
 
 INSTANCES_DIR = Path(__file__).parent.parent / "instances"
+LOWER_BOUNDS_DIR = Path(__file__).parent.parent / "lower_bounds"
 
 # Project network of Fig. 1 (Gonçalves, Resende and Mendes, 2011): 9 activities and one resource with capacity 2.
 # In the .sm format the source is job 1, activity j is job j + 1 and the sink is job 11.
@@ -64,7 +66,9 @@ def figure_1_instance(tmp_path: Path) -> Instance:
     path = tmp_path / "figure_1.sm"
     path.write_text(FIGURE_1_INSTANCE)
 
-    return InstanceReader().read(path)
+    best_known_solutions = BestKnownSolutions({"figure_1": BestKnownSolution(makespan=0, is_proven_optimal=False)})
+
+    return InstanceReader(best_known_solutions).read(path)
 
 def assert_feasible_schedule(finish_times: np.ndarray, instance: Instance) -> None:
     start_times = finish_times - instance.durations
@@ -97,7 +101,7 @@ def test_highest_priority_task_is_the_one_with_lowest_gene() -> None:
 
 @pytest.mark.parametrize("path", sorted(INSTANCES_DIR.glob("*/*.sm")), ids=lambda path: path.name)
 def test_construct_active_schedule_is_feasible_on_psplib_instances(path: Path) -> None:
-    instance = InstanceReader().read(path)
+    instance = InstanceReader(BestKnownSolutions.from_directory(LOWER_BOUNDS_DIR)).read(path)
     chromosome = np.random.default_rng(0).random(len(instance.durations) - 2)
 
     finish_times = Decoder()._construct_active_schedule(chromosome, instance)

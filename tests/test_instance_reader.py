@@ -1,10 +1,12 @@
 from pathlib import Path
 import numpy as np
 import pytest
+from src.BestKnownSolutions import BestKnownSolution, BestKnownSolutions
 from src.InstanceReader import InstanceReader
 from src.Instance import Instance
 
 INSTANCES_DIR = Path(__file__).parent.parent / "instances"
+LOWER_BOUNDS_DIR = Path(__file__).parent.parent / "lower_bounds"
 
 SAMPLE_INSTANCE = """\
 ************************************************************************
@@ -46,8 +48,11 @@ RESOURCEAVAILABILITIES:
 ************************************************************************
 """
 
-def write_instance(tmp_path: Path, content: str) -> Path:
-    path = tmp_path / "instance.sm"
+def make_reader() -> InstanceReader:
+    return InstanceReader(BestKnownSolutions({"j301_1": BestKnownSolution(makespan=7, is_proven_optimal=True)}))
+
+def write_instance(tmp_path: Path, content: str, name: str = "j301_1.sm") -> Path:
+    path = tmp_path / name
     path.write_text(content)
 
     return path
@@ -57,7 +62,7 @@ def neighbors(values: np.ndarray, offsets: np.ndarray, task: int) -> list[int]:
 
 @pytest.fixture
 def instance(tmp_path: Path) -> Instance:
-    return InstanceReader().read(write_instance(tmp_path, SAMPLE_INSTANCE))
+    return make_reader().read(write_instance(tmp_path, SAMPLE_INSTANCE))
 
 def test_read_returns_horizon(instance: Instance) -> None:
     assert instance.horizon == 12
@@ -82,6 +87,16 @@ def test_read_returns_zero_indexed_predecessors(instance: Instance) -> None:
 def test_read_returns_task_of_each_predecessor_entry(instance: Instance) -> None:
     assert list(instance.predecessors_tasks) == [1, 2, 3, 3, 4]
 
+def test_read_returns_best_known_solution(instance: Instance) -> None:
+    assert instance.best_known_makespan == 7
+    assert instance.is_proven_optimal
+
+def test_read_rejects_instance_without_best_known_solution(tmp_path: Path) -> None:
+    path = write_instance(tmp_path, SAMPLE_INSTANCE, name="j302_1.sm")
+
+    with pytest.raises(ValueError, match="j302_1"):
+        make_reader().read(path)
+
 def test_read_returns_int64_arrays(instance: Instance) -> None:
     arrays = [value for value in instance if isinstance(value, np.ndarray)]
 
@@ -104,11 +119,11 @@ def test_read_rejects_invalid_instances(tmp_path: Path, old: str, new: str, mess
     path = write_instance(tmp_path, SAMPLE_INSTANCE.replace(old, new))
 
     with pytest.raises(ValueError, match=message):
-        InstanceReader().read(path)
+        make_reader().read(path)
 
 @pytest.mark.parametrize("path", sorted(INSTANCES_DIR.glob("*/*.sm")), ids=lambda path: path.name)
 def test_read_parses_psplib_instances(path: Path) -> None:
-    instance = InstanceReader().read(path)
+    instance = InstanceReader(BestKnownSolutions.from_directory(LOWER_BOUNDS_DIR)).read(path)
     num_tasks = len(instance.durations)
 
     assert instance.resources.shape == (num_tasks, len(instance.available_resources))
@@ -116,3 +131,4 @@ def test_read_parses_psplib_instances(path: Path) -> None:
     assert neighbors(instance.predecessors, instance.predecessors_offsets, 0) == []
     assert neighbors(instance.successors, instance.successors_offsets, num_tasks - 1) == []
     assert np.all(instance.resources <= instance.available_resources)
+    assert instance.best_known_makespan > 0

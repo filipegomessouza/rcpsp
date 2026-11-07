@@ -1,6 +1,7 @@
 import numpy as np
 from src.Decoder import Decoder
 from src.Brkga import Brkga
+from src.BestKnownSolutions import BestKnownSolutions
 from src.InstanceReader import InstanceReader
 
 brkga = Brkga(
@@ -14,7 +15,7 @@ brkga = Brkga(
     time_limit_seconds=60.0
 )
 
-instance = InstanceReader().read("instances/j30/j301_1.sm")
+instance = InstanceReader(BestKnownSolutions.from_directory("lower_bounds")).read("instances/j30/j301_1.sm")
 _, fitness = brkga.run(instance, np.random.default_rng(42))
 
-print(fitness)
+print(fitness, instance.best_known_makespan)

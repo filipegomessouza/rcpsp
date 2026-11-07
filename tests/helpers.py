@@ -15,4 +15,6 @@ def make_instance(num_tasks: int) -> Instance:
         predecessors=empty,
         predecessors_offsets=np.zeros(num_tasks + 1, dtype=np.int64),
         predecessors_tasks=empty,
+        best_known_makespan=0,
+        is_proven_optimal=False,
     )

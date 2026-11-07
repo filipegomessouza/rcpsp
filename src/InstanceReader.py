@@ -1,10 +1,17 @@
 import numpy as np
 import numpy.typing as npt
 from pathlib import Path
+from src.BestKnownSolutions import BestKnownSolutions
 from src.Instance import Instance
 
 class InstanceReader:
-    """Reads single-mode RCPSP instances in the PSPLIB .sm format."""
+    """Reads single-mode RCPSP instances in the PSPLIB .sm format.
+
+    The best known solution is looked up by the file name without extension (e.g. 'j301_1').
+    """
+
+    def __init__(self, best_known_solutions: BestKnownSolutions):
+        self._best_known_solutions = best_known_solutions
 
     def read(self, path: str | Path) -> Instance:
         lines = [line.strip() for line in Path(path).read_text().splitlines()]
@@ -23,6 +30,7 @@ class InstanceReader:
         successors, successors_offsets = self._to_csr(successors_by_task)
         predecessors, predecessors_offsets = self._to_csr(predecessors_by_task)
         predecessors_tasks = self._csr_owners(predecessors_offsets)
+        best_known = self._best_known_solutions.get(Path(path).stem)
 
         return Instance(
             horizon=horizon,
@@ -34,6 +42,8 @@ class InstanceReader:
             predecessors=predecessors,
             predecessors_offsets=predecessors_offsets,
             predecessors_tasks=predecessors_tasks,
+            best_known_makespan=best_known.makespan,
+            is_proven_optimal=best_known.is_proven_optimal,
         )
 
     def _read_header_value(self, lines: list[str], key: str) -> int:
