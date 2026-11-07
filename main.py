@@ -13,6 +13,7 @@ INSTANCE_DIRECTORIES = [
     # Path("instances/test"),
 ]
 
+INSTANCES_FILE = Path("experiments.txt")  # only the instances listed here are run
 RESULTS_DIRECTORY = Path("results")
 
 brkga = Brkga(
@@ -29,13 +30,14 @@ brkga = Brkga(
 reader = InstanceReader(BestKnownSolutions.from_directory("lower_bounds"))
 runner = Runner(brkga, num_runs=5, base_seed=42)
 analysis = Analysis()
+selected_paths = [Path(line) for line in INSTANCES_FILE.read_text().split()]
 
 for directory in INSTANCE_DIRECTORIES:
     runs_path = RESULTS_DIRECTORY / f"{directory.name}.csv"
     summary_path = RESULTS_DIRECTORY / f"{directory.name}_summary.csv"
     history_path = RESULTS_DIRECTORY / f"{directory.name}_history.csv"
 
-    instances = [reader.read(path) for path in sorted(directory.glob("*.sm"))]
+    instances = [reader.read(path) for path in sorted(path for path in selected_paths if path.parent == directory)]
     runner.run(instances, runs_path, history_path)
 
     print(analysis.grouped_results(runs_path, summary_path))
