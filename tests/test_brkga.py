@@ -29,6 +29,17 @@ class SortingDecoder(BaseDecoder):
 
         return sorted_chromosome, int(sorted_chromosome.sum() * 1000)
 
+class DecreasingDecoder(BaseDecoder):
+    """Each decoded chromosome has a fitness one unit lower than the previous one."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def decode(self, chromosome: Chromosome, instance: Instance) -> tuple[Chromosome, int]:
+        self.calls += 1
+
+        return chromosome, 1000 - self.calls
+
 class ConstantDecoder(BaseDecoder):
     """Always returns the same fitness, so the population never improves."""
 
@@ -52,7 +63,7 @@ def make_brkga(decoder: BaseDecoder | None = None, **kwargs: object) -> Brkga:
     }
     params.update(kwargs)
 
-    if not any(key in params for key in ("num_generations", "num_generations_without_improvement", "time_limit_seconds")):
+    if not any(key in params for key in ("num_generations", "num_generations_without_improvement", "time_limit_seconds", "target_gap")):
         params["num_generations"] = 10
 
     return Brkga(**params)
@@ -74,13 +85,15 @@ def test_constructor_computes_population_partitions() -> None:
     {"num_generations": 1},
     {"num_generations_without_improvement": 1},
     {"time_limit_seconds": 0.5},
+    {"target_gap": 0},
+    {"target_gap": 0.05},
     {"population_size": np.int64(10), "num_generations": np.int64(1)},
 ])
 def test_constructor_accepts_valid_parameters(kwargs: dict[str, object]) -> None:
     make_brkga(**kwargs)
 
 def test_constructor_requires_at_least_one_stop_condition() -> None:
-    with pytest.raises(ValueError, match="num_generations, num_generations_without_improvement, time_limit_seconds"):
+    with pytest.raises(ValueError, match="num_generations, num_generations_without_improvement, time_limit_seconds, target_gap"):
         Brkga(SortingDecoder(), POPULATION_SIZE, ELITE_FRACTION, MUTANT_FRACTION, ELITE_INHERITANCE_PROBABILITY)
 
 @pytest.mark.parametrize("kwargs, field", [
@@ -91,6 +104,7 @@ def test_constructor_requires_at_least_one_stop_condition() -> None:
     ({"time_limit_seconds": 0}, "time_limit_seconds"),
     ({"num_generations": 0}, "num_generations"),
     ({"num_generations_without_improvement": 0}, "num_generations_without_improvement"),
+    ({"target_gap": -0.1}, "target_gap"),
 ])
 def test_constructor_rejects_invalid_parameters(kwargs: dict[str, object], field: str) -> None:
     with pytest.raises(ValueError, match=field):
@@ -244,3 +258,29 @@ def test_run_stops_after_time_limit(rng: Rng) -> None:
     make_brkga(time_limit_seconds=0.1).run(INSTANCE, rng)
 
     assert time.perf_counter() - started_at < 1
+
+def test_run_stops_when_target_gap_is_reached(rng: Rng) -> None:
+    decoder = DecreasingDecoder()
+    # The best fitness is 1000 - 50 after the initial population and drops by 40 per generation, reaching 830 after 3 generations.
+    instance = INSTANCE._replace(best_known_makespan=830)
+
+    _, fitness = make_brkga(decoder, num_generations=100, target_gap=0).run(instance, rng)
+
+    assert fitness == 830
+    assert decoder.calls == POPULATION_SIZE + 3 * NUM_NON_ELITE
+
+def test_run_target_gap_allows_fitness_above_best_known(rng: Rng) -> None:
+    decoder = ConstantDecoder()
+    instance = INSTANCE._replace(best_known_makespan=40)
+
+    make_brkga(decoder, num_generations=100, target_gap=0.05).run(instance, rng)
+
+    assert decoder.calls == POPULATION_SIZE
+
+def test_run_ignores_target_gap_while_not_reached(rng: Rng) -> None:
+    decoder = ConstantDecoder()
+    instance = INSTANCE._replace(best_known_makespan=41)
+
+    make_brkga(decoder, num_generations=5, target_gap=0).run(instance, rng)
+
+    assert decoder.calls == POPULATION_SIZE + 5 * NUM_NON_ELITE

@@ -12,6 +12,10 @@ class Validator:
         if not isinstance(value, NUMBER_TYPES) or value <= 0:
             raise ValueError(f"Value for field {field_name} must be a positive number.")
 
+    def validate_non_negative_number(self, value: float|int, field_name: str) -> None:
+        if not isinstance(value, NUMBER_TYPES) or value < 0:
+            raise ValueError(f"Value for field {field_name} must be a non-negative number.")
+
     def validate_percentage(self, value: float|int, field_name: str) -> None:
         if not isinstance(value, NUMBER_TYPES) or not (0 <= value <= 1):
             raise ValueError(f"Value for field {field_name} must be a number between 0 and 1.")

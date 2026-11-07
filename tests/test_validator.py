@@ -24,6 +24,15 @@ def test_validate_positive_number_rejects_invalid_values(validator: Validator, v
     with pytest.raises(ValueError, match="field"):
         validator.validate_positive_number(value, "field")
 
+@pytest.mark.parametrize("value", [0, 0.5, np.int64(2), np.float32(1.5)])
+def test_validate_non_negative_number_accepts_non_negative_numbers(validator: Validator, value: int | float | np.number) -> None:
+    validator.validate_non_negative_number(value, "field")
+
+@pytest.mark.parametrize("value", [-1, -0.5, "1", None])
+def test_validate_non_negative_number_rejects_invalid_values(validator: Validator, value: object) -> None:
+    with pytest.raises(ValueError, match="field"):
+        validator.validate_non_negative_number(value, "field")
+
 @pytest.mark.parametrize("value", [0, 1, 0.5, np.float64(0.3), np.int64(1)])
 def test_validate_percentage_accepts_values_between_0_and_1(validator: Validator, value: int | float | np.number) -> None:
     validator.validate_percentage(value, "field")
