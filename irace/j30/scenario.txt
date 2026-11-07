@@ -10,5 +10,11 @@ trainInstancesFile = "instances-train.txt"
 testInstancesDir   = "../../instances/j30"
 testInstancesFile  = "instances-test.txt"
 
-maxExperiments     = 2000
+maxExperiments     = 70000
+## Starts the race with the configuration used by main.py, so that irace only replaces it by a better one
+configurationsFile = "../initial-configurations.txt"
+## Few candidates per iteration, so that each race evaluates them on many instances (most j30 instances are ties)
+nbConfigurations   = 40
+## Compares configurations by their mean gap (Friedman, the default, compares ranks and ignores the size of the differences)
+testType           = "t-test"
 parallel           = 16

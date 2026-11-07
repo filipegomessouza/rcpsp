@@ -2,3 +2,8 @@ venv/
 results/
 __pycache__/
 instances/test
+
+# irace outputs (irace.Rdata, the irace.log copies of its output and the renamed results of previous runs)
+irace/*/*.Rdata
+irace/*/*.log
+irace/*/irace

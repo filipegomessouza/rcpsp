@@ -19,7 +19,12 @@ from src.Brkga import Brkga
 from src.Decoder import Decoder
 from src.InstanceReader import InstanceReader
 
-NUM_EVALUATIONS = 50_000
+# Evaluation budget of each run, by instance group (the folder of the instance file)
+NUM_EVALUATIONS_BY_GROUP = {
+    "j30": 1_000,
+    "j60": 50_000,
+    "j120": 50_000,
+}
 
 def parse_configuration(parameters: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -29,6 +34,14 @@ def parse_configuration(parameters: list[str]) -> argparse.Namespace:
     parser.add_argument("--elite_inheritance_probability", type=float, required=True)
 
     return parser.parse_args(parameters)
+
+def num_evaluations(instance_path: str) -> int:
+    group = Path(instance_path).parent.name
+
+    if group not in NUM_EVALUATIONS_BY_GROUP:
+        raise ValueError(f"No evaluation budget for instance group '{group}' ({instance_path}).")
+
+    return NUM_EVALUATIONS_BY_GROUP[group]
 
 def main(arguments: list[str]) -> None:
     _configuration_id, _instance_id, seed, instance_path, *parameters = arguments
@@ -41,7 +54,8 @@ def main(arguments: list[str]) -> None:
         elite_fraction=configuration.elite_fraction,
         mutant_fraction=configuration.mutant_fraction,
         elite_inheritance_probability=configuration.elite_inheritance_probability,
-        num_evaluations=NUM_EVALUATIONS,
+        num_evaluations=num_evaluations(instance_path),
+        target_gap=0,  # a run that reaches the best known makespan cannot improve its cost, so it stops there
     )
 
     _, makespan = brkga.run(instance, np.random.default_rng(int(seed)))

@@ -10,5 +10,5 @@ trainInstancesFile = "instances-train.txt"
 testInstancesDir   = "../../instances/j60"
 testInstancesFile  = "instances-test.txt"
 
-maxExperiments     = 2000
+maxExperiments     = 20000
 parallel           = 16
