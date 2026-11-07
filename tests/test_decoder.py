@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from src.BestKnownSolution import BestKnownSolution
 from src.BestKnownSolutions import BestKnownSolutions
-from src.Decoder import Decoder
+from src.Decoder import Decoder, _highest_priority_task
 from src.Instance import Instance
 from src.InstanceReader import InstanceReader
 
@@ -95,10 +95,31 @@ def test_decode_returns_unchanged_chromosome_and_makespan(figure_1_instance: Ins
     assert chromosome is FIGURE_7_CHROMOSOME
     assert makespan == 36
 
-def test_highest_priority_task_is_the_one_with_lowest_gene() -> None:
+def test_highest_priority_task_is_the_eligible_one_with_lowest_gene() -> None:
     chromosome = np.array([0.9, 0.2, 0.5, 0.1])
+    scheduled = np.array([True, False, False, False, False, False])
+    # Task 4 has the lowest gene but is not eligible, since one of its predecessors is unscheduled
+    unscheduled_predecessors = np.array([0, 0, 0, 0, 1, 2])
 
-    assert Decoder()._highest_priority_task(np.array([1, 2, 3]), chromosome) == 2
+    assert _highest_priority_task(chromosome, scheduled, unscheduled_predecessors) == 2
+
+def test_highest_priority_task_breaks_ties_by_lowest_task() -> None:
+    chromosome = np.array([0.5, 0.2, 0.2])
+    scheduled = np.array([True, False, False, False, False])
+    unscheduled_predecessors = np.zeros(5, dtype=np.int64)
+
+    assert _highest_priority_task(chromosome, scheduled, unscheduled_predecessors) == 2
+
+def test_decode_population_matches_decode_of_each_chromosome(figure_1_instance: Instance) -> None:
+    decoder = Decoder()
+    population = np.random.default_rng(0).random((20, len(FIGURE_7_CHROMOSOME)))
+
+    decoded_population, fitness = decoder.decode_population(population, figure_1_instance)
+
+    assert np.array_equal(decoded_population, population)
+    assert decoded_population is not population
+    assert fitness.dtype == np.int64
+    assert list(fitness) == [decoder.decode(chromosome, figure_1_instance)[1] for chromosome in population]
 
 @pytest.mark.parametrize("path", sorted(INSTANCES_DIR.glob("*/*.sm")), ids=lambda path: path.name)
 def test_construct_active_schedule_is_feasible_on_psplib_instances(path: Path) -> None:

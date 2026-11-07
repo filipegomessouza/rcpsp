@@ -1,79 +1,176 @@
+from numba import njit, prange
 from src.BaseDecoder import BaseDecoder
 from src.Instance import Instance
-from src.types import Chromosome
+from src.types import Chromosome, Fitness, Population
 import numpy as np
 
 class Decoder(BaseDecoder):
+    """Serial schedule generation scheme that builds active schedules, compiled with numba.
+
+    The population is decoded in parallel. Creating a Decoder compiles the numba functions (or loads them from the cache),
+    so that the compilation time is not measured as part of a run.
+    """
+
+    def __init__(self) -> None:
+        self._warm_up()
+
     def decode(self, chromosome: Chromosome, instance: Instance) -> tuple[Chromosome, int]:
         finish_times = self._construct_active_schedule(chromosome, instance)
 
         return chromosome, int(finish_times[-1])
 
+    def decode_population(self, population: Population, instance: Instance) -> tuple[Population, Fitness]:
+        return population.copy(), _decode_population(population, *self._schedule_arrays(instance))
+
     def _construct_active_schedule(self, chromosome: Chromosome, instance: Instance) -> np.ndarray:
-        total_tasks = len(chromosome) + 2
+        return _construct_active_schedule(chromosome, *self._schedule_arrays(instance))
 
-        finish_times = np.zeros(total_tasks, dtype=np.int64)
-        scheduled = np.zeros(total_tasks, dtype=bool)
-        available_resources = self._available_resources(instance)
+    def _schedule_arrays(self, instance: Instance) -> tuple:
+        """The fields of the instance used by the numba functions, which do not receive the Instance itself."""
+        return (
+            instance.horizon,
+            instance.durations,
+            instance.resources,
+            instance.available_resources,
+            instance.successors,
+            instance.successors_offsets,
+            instance.predecessors,
+            instance.predecessors_offsets,
+        )
 
-        scheduled[0] = True
+    def _warm_up(self) -> None:
+        """Decodes an instance with the source, one task and the sink, which compiles every numba function."""
+        schedule_arrays = (
+            1,
+            np.array([0, 1, 0], dtype=np.int64),
+            np.array([[0], [1], [0]], dtype=np.int64),
+            np.array([1], dtype=np.int64),
+            np.array([1, 2], dtype=np.int64),
+            np.array([0, 1, 2, 2], dtype=np.int64),
+            np.array([0, 1], dtype=np.int64),
+            np.array([0, 0, 1, 2], dtype=np.int64),
+        )
 
-        for _ in range(1, total_tasks - 1):
-            eligible_tasks = self._eligible_tasks(scheduled, instance)
-            scheduled_finish_times = self._scheduled_finish_times(scheduled, finish_times)
-            highest_priority_task = self._highest_priority_task(eligible_tasks, chromosome)
+        _construct_active_schedule(np.zeros(1), *schedule_arrays)
+        _decode_population(np.zeros((1, 1)), *schedule_arrays)
 
-            earliest_finish_time = self._earliest_finish_time(highest_priority_task, finish_times, instance)
-            finish_times[highest_priority_task] = self._finish_time(highest_priority_task, earliest_finish_time, scheduled_finish_times, available_resources, instance)
+@njit(parallel=True, cache=True)
+def _decode_population(population, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
+    fitness = np.empty(len(population), dtype=np.int64)
 
-            self._consume_resources(highest_priority_task, finish_times[highest_priority_task], available_resources, instance)
-            scheduled[highest_priority_task] = True
+    for index in prange(len(population)):
+        finish_times = _construct_active_schedule(population[index], horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets)
+        fitness[index] = finish_times[-1]
 
-        finish_times[-1] = self._makespan(finish_times, instance)
+    return fitness
 
-        return finish_times
+@njit(cache=True)
+def _construct_active_schedule(chromosome, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
+    num_tasks = len(durations)
+    sink = num_tasks - 1
 
-    def _eligible_tasks(self, scheduled: np.ndarray, instance: Instance) -> np.ndarray:
-        num_tasks = len(scheduled)
-        unscheduled_predecessors_count = np.bincount(instance.predecessors_tasks, weights=~scheduled[instance.predecessors], minlength=num_tasks)
+    finish_times = np.zeros(num_tasks, dtype=np.int64)
+    scheduled = np.zeros(num_tasks, dtype=np.bool_)
+    unscheduled_predecessors = np.diff(predecessors_offsets)
+    remaining_resources = _available_resources(horizon, available_resources)
 
-        eligible = ~scheduled & (unscheduled_predecessors_count == 0)
-        eligible[[0, -1]] = False
+    _mark_scheduled(0, scheduled, unscheduled_predecessors, successors, successors_offsets)
 
-        return np.flatnonzero(eligible)
+    for _ in range(num_tasks - 2):
+        task = _highest_priority_task(chromosome, scheduled, unscheduled_predecessors)
 
-    def _available_resources(self, instance: Instance) -> np.ndarray:
-        """Available resources before any task is scheduled: available_resources[t, k] is the capacity of resource k left at time t."""
-        return np.tile(instance.available_resources, (instance.horizon, 1))
+        earliest_finish_time = _earliest_finish_time(task, finish_times, durations, predecessors, predecessors_offsets)
+        finish_times[task] = _finish_time(task, earliest_finish_time, finish_times, scheduled, remaining_resources, durations, resources)
 
-    def _consume_resources(self, task: int, finish_time: int, available_resources: np.ndarray, instance: Instance) -> None:
-        available_resources[finish_time - instance.durations[task]:finish_time] -= instance.resources[task]
+        _consume_resources(task, finish_times[task], remaining_resources, durations, resources)
+        _mark_scheduled(task, scheduled, unscheduled_predecessors, successors, successors_offsets)
 
-    def _scheduled_finish_times(self, scheduled: np.ndarray, finish_times: np.ndarray) -> np.ndarray:
-        return finish_times[scheduled]
+    finish_times[sink] = _earliest_finish_time(sink, finish_times, durations, predecessors, predecessors_offsets)
 
-    def _highest_priority_task(self, eligible_tasks: np.ndarray, chromosome: Chromosome) -> int:
-        # The chromosome has no genes for the source and the sink, so the gene of task j is chromosome[j - 1]
-        return eligible_tasks[np.argmin(chromosome[eligible_tasks - 1])]
+    return finish_times
 
-    def _earliest_finish_time(self, task: int, finish_times: np.ndarray, instance: Instance) -> int:
-        predecessors = instance.predecessors[instance.predecessors_offsets[task]:instance.predecessors_offsets[task + 1]]
+@njit(cache=True)
+def _available_resources(horizon, available_resources):
+    """Available resources before any task is scheduled: remaining_resources[t, k] is the capacity of resource k left at time t."""
+    remaining_resources = np.empty((horizon, len(available_resources)), dtype=np.int64)
 
-        return finish_times[predecessors].max() + instance.durations[task]
+    for time in range(horizon):
+        remaining_resources[time] = available_resources
 
-    def _finish_time(self, task: int, earliest_finish_time: int, scheduled_finish_times: np.ndarray, available_resources: np.ndarray, instance: Instance) -> int:
-        """Earliest precedence and resource feasible finish time, trying as start times only the finish times of scheduled tasks."""
-        duration = instance.durations[task]
+    return remaining_resources
 
-        fits = np.all(available_resources >= instance.resources[task], axis=1)
-        blocked_until = np.concatenate(([0], np.cumsum(~fits)))
+@njit(cache=True)
+def _mark_scheduled(task, scheduled, unscheduled_predecessors, successors, successors_offsets):
+    scheduled[task] = True
 
-        candidate_starts = scheduled_finish_times[scheduled_finish_times >= earliest_finish_time - duration]
-        feasible = blocked_until[candidate_starts + duration] == blocked_until[candidate_starts]
+    for index in range(successors_offsets[task], successors_offsets[task + 1]):
+        unscheduled_predecessors[successors[index]] -= 1
 
-        return candidate_starts[feasible].min() + duration
+@njit(cache=True)
+def _highest_priority_task(chromosome, scheduled, unscheduled_predecessors):
+    """Eligible task (unscheduled, with every predecessor scheduled) with the lowest gene; ties go to the lowest task.
 
-    def _makespan(self, finish_times: np.ndarray, instance: Instance) -> int:
-        sink = len(finish_times) - 1
+    The chromosome has no genes for the source and the sink, so the gene of task j is chromosome[j - 1].
+    """
+    highest_priority_task = -1
 
-        return self._earliest_finish_time(sink, finish_times, instance)
+    for task in range(1, len(scheduled) - 1):
+        if scheduled[task] or unscheduled_predecessors[task] > 0:
+            continue
+
+        if highest_priority_task == -1 or chromosome[task - 1] < chromosome[highest_priority_task - 1]:
+            highest_priority_task = task
+
+    return highest_priority_task
+
+@njit(cache=True)
+def _earliest_finish_time(task, finish_times, durations, predecessors, predecessors_offsets):
+    latest_predecessor_finish_time = 0
+
+    for index in range(predecessors_offsets[task], predecessors_offsets[task + 1]):
+        latest_predecessor_finish_time = max(latest_predecessor_finish_time, finish_times[predecessors[index]])
+
+    return latest_predecessor_finish_time + durations[task]
+
+@njit(cache=True)
+def _finish_time(task, earliest_finish_time, finish_times, scheduled, remaining_resources, durations, resources):
+    """Earliest precedence and resource feasible finish time, trying as start times only the finish times of scheduled tasks."""
+    duration = durations[task]
+    earliest_start_time = earliest_finish_time - duration
+    best_start_time = -1
+
+    for scheduled_task in range(len(scheduled)):
+        if not scheduled[scheduled_task]:
+            continue
+
+        start_time = finish_times[scheduled_task]
+
+        if start_time < earliest_start_time or (best_start_time != -1 and start_time >= best_start_time):
+            continue
+
+        if _fits(task, start_time, duration, remaining_resources, resources):
+            best_start_time = start_time
+
+    if best_start_time == -1:
+        raise ValueError("No resource feasible start time within the horizon.")
+
+    return best_start_time + duration
+
+@njit(cache=True)
+def _fits(task, start_time, duration, remaining_resources, resources):
+    """Whether the task fits in the remaining resources at every time from start_time to start_time + duration - 1."""
+    for time in range(start_time, start_time + duration):
+        if time >= len(remaining_resources):
+            return False
+
+        for resource in range(resources.shape[1]):
+            if remaining_resources[time, resource] < resources[task, resource]:
+                return False
+
+    return True
+
+@njit(cache=True)
+def _consume_resources(task, finish_time, remaining_resources, durations, resources):
+    for time in range(finish_time - durations[task], finish_time):
+        for resource in range(resources.shape[1]):
+            remaining_resources[time, resource] -= resources[task, resource]
