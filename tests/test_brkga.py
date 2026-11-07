@@ -284,3 +284,23 @@ def test_run_ignores_target_gap_while_not_reached(rng: Rng) -> None:
     make_brkga(decoder, num_generations=5, target_gap=0).run(instance, rng)
 
     assert decoder.calls == POPULATION_SIZE + 5 * NUM_NON_ELITE
+
+def test_run_notifies_best_makespan_of_initial_population_and_every_generation(rng: Rng) -> None:
+    history = []
+
+    _, fitness = make_brkga(num_generations=7).run(INSTANCE, rng, lambda num_generation, best_makespan: history.append((num_generation, best_makespan)))
+    generations = [num_generation for num_generation, _ in history]
+    best_makespans = [best_makespan for _, best_makespan in history]
+
+    assert generations == list(range(8))
+    assert all(type(best_makespan) is int for best_makespan in best_makespans)
+    assert best_makespans == sorted(best_makespans, reverse=True)
+    assert best_makespans[-1] == fitness
+
+def test_run_notifies_only_initial_population_when_target_is_reached_immediately(rng: Rng) -> None:
+    history = []
+    instance = INSTANCE._replace(best_known_makespan=42)
+
+    make_brkga(ConstantDecoder(), num_generations=100, target_gap=0).run(instance, rng, lambda num_generation, best_makespan: history.append((num_generation, best_makespan)))
+
+    assert history == [(0, 42)]

@@ -4,7 +4,7 @@ from typing import Optional
 from src.BaseDecoder import BaseDecoder
 from src.Instance import Instance
 from src.Validator import Validator
-from src.types import Chromosome, Fitness, Indexes, Population, Rng
+from src.types import Chromosome, Fitness, GenerationCallback, Indexes, Population, Rng
 
 class Brkga:
     def __init__(
@@ -84,7 +84,7 @@ class Brkga:
     def _sort_population_indexes(self, population_fitness: Fitness) -> Indexes:
         return np.argsort(population_fitness)
 
-    def run(self, instance: Instance, rng: Rng) -> tuple[Chromosome, int]:
+    def run(self, instance: Instance, rng: Rng, on_generation: Optional[GenerationCallback] = None) -> tuple[Chromosome, int]:
         started_at = time.perf_counter()
         chromosome_size = self._chromosome_size(instance)
         current_generation = 0
@@ -95,6 +95,7 @@ class Brkga:
         population_indexes = self._sort_population_indexes(population_fitness)
 
         best_fitness = population_fitness[population_indexes[0]]
+        self._notify_generation(on_generation, current_generation, best_fitness)
 
         while not self._stop_condition_is_met(current_generation, started_at, generations_without_improvement, best_fitness, target_fitness):
             population_chromosomes, population_fitness = self._next_generation(population_chromosomes, population_fitness, population_indexes, instance, chromosome_size, rng)
@@ -108,9 +109,15 @@ class Brkga:
             else:
                 generations_without_improvement += 1
 
+            self._notify_generation(on_generation, current_generation, best_fitness)
+
         best_index = population_indexes[0]
 
         return population_chromosomes[best_index], int(population_fitness[best_index])
+
+    def _notify_generation(self, on_generation: Optional[GenerationCallback], current_generation: int, best_fitness: int) -> None:
+        if on_generation is not None:
+            on_generation(current_generation, int(best_fitness))
 
     def _next_generation(self, population_chromosomes: Population, population_fitness: Fitness, population_indexes: Indexes, instance: Instance, chromosome_size: int, rng: Rng) -> tuple[Population, Fitness]:
         elite_indexes = population_indexes[:self._num_elite]

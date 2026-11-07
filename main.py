@@ -32,8 +32,9 @@ analysis = Analysis()
 for directory in INSTANCE_DIRECTORIES:
     runs_path = RESULTS_DIRECTORY / f"{directory.name}.csv"
     summary_path = RESULTS_DIRECTORY / f"{directory.name}_summary.csv"
+    history_path = RESULTS_DIRECTORY / f"{directory.name}_history.csv"
 
     instances = [reader.read(path) for path in sorted(directory.glob("*.sm"))]
-    runner.run(instances, runs_path)
+    runner.run(instances, runs_path, history_path)
 
     print(analysis.grouped_results(runs_path, summary_path))
