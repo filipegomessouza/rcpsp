@@ -84,6 +84,7 @@ def test_run_writes_history_of_every_generation_of_every_run(tmp_path: Path) -> 
     assert list(history["instance"]) == ["a"] * 6 + ["b"] * 6
     assert list(history["run"]) == [1, 1, 1, 2, 2, 2] * 2
     assert list(history["num_generation"]) == [0, 1, 2] * 4
+    assert list(history["best_known_makespan"]) == [10] * 6 + [12] * 6
 
 def test_run_history_ends_at_makespan_of_each_run(tmp_path: Path) -> None:
     runs, history = run_with_history(tmp_path)

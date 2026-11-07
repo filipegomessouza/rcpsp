@@ -15,7 +15,7 @@ class Runner:
     """
 
     COLUMNS = ["instance", "run", "seed", "makespan", "time_seconds", "best_known_makespan", "is_proven_optimal"]
-    HISTORY_COLUMNS = ["instance", "run", "num_generation", "best_makespan"]
+    HISTORY_COLUMNS = ["instance", "run", "num_generation", "best_makespan", "best_known_makespan"]
 
     def __init__(self, brkga: Brkga, num_runs: int, base_seed: int):
         Validator().validate_positive_integer(num_runs, "num_runs")
@@ -75,7 +75,13 @@ class Runner:
         }
 
         history_rows = [
-            {"instance": instance.name, "run": run, "num_generation": num_generation, "best_makespan": best_makespan}
+            {
+                "instance": instance.name,
+                "run": run,
+                "num_generation": num_generation,
+                "best_makespan": best_makespan,
+                "best_known_makespan": instance.best_known_makespan,
+            }
             for num_generation, best_makespan in history
         ]
 

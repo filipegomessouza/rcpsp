@@ -11,6 +11,17 @@ j301_1,1,2,50,3.0,50,False
 j301_1,2,3,50,5.0,50,False
 """
 
+HISTORY = """\
+instance,run,num_generation,best_makespan,best_known_makespan
+j301_1,1,0,50,43
+j301_1,1,1,47,43
+j301_1,1,2,45,43
+j301_1,2,0,52,43
+j301_1,2,1,44,43
+j302_1,1,0,60,55
+j302_1,1,1,58,55
+"""
+
 @pytest.fixture
 def summary(tmp_path: Path) -> pd.DataFrame:
     path = tmp_path / "runs.csv"
@@ -62,3 +73,34 @@ def test_grouped_results_overwrites_existing_summary(tmp_path: Path) -> None:
     Analysis().grouped_results(path, output_path)
 
     assert len(pd.read_csv(output_path)) == 2
+
+@pytest.fixture
+def history_path(tmp_path: Path) -> Path:
+    path = tmp_path / "history.csv"
+    path.write_text(HISTORY)
+
+    return path
+
+def test_convergence_plot_saves_image(tmp_path: Path, history_path: Path) -> None:
+    output_path = tmp_path / "plots" / "convergence.png"
+
+    Analysis().convergence_plot(history_path, "j301_1", 1, output_path)
+
+    assert output_path.read_bytes().startswith(b"\x89PNG")
+
+def test_convergence_figure_plots_only_the_requested_run(history_path: Path) -> None:
+    history = pd.read_csv(history_path)
+    run_history = history[(history["instance"] == "j301_1") & (history["run"] == 2)]
+
+    axes = Analysis()._convergence_figure(run_history, "j301_1", 2).axes[0]
+    best_makespan_line, best_known_line = axes.get_lines()
+
+    assert list(best_makespan_line.get_xdata()) == [0, 1]
+    assert list(best_makespan_line.get_ydata()) == [52, 44]
+    assert list(best_known_line.get_ydata()) == [43, 43]
+    assert axes.get_title() == "j301_1 - run 2"
+
+@pytest.mark.parametrize("instance, run", [("j303_1", 1), ("j302_1", 2)])
+def test_convergence_plot_rejects_missing_instance_or_run(tmp_path: Path, history_path: Path, instance: str, run: int) -> None:
+    with pytest.raises(ValueError, match=f"'{instance}' run {run}"):
+        Analysis().convergence_plot(history_path, instance, run, tmp_path / "convergence.png")
