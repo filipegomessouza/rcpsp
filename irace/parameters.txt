@@ -1,0 +1,5 @@
+# name                         switch                                 type  range
+population_size                "--population_size "                   i     (50, 1000)
+elite_fraction                 "--elite_fraction "                    r     (0.10, 0.25)
+mutant_fraction                "--mutant_fraction "                   r     (0.10, 0.30)
+elite_inheritance_probability  "--elite_inheritance_probability "     r     (0.50, 0.80)

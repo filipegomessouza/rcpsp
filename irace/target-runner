@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Executable called by irace: runs target_runner.py with the project's virtual environment.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+exec "$ROOT/venv/bin/python" "$ROOT/irace/target_runner.py" "$@"

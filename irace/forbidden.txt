@@ -1,0 +1,2 @@
+# irace ranges are closed; this makes the lower bound of elite_inheritance_probability open: (0.50, 0.80]
+elite_inheritance_probability <= 0.5

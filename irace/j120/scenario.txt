@@ -1,0 +1,14 @@
+## irace scenario for the j120 instances. Relative paths are relative to this file.
+parameterFile      = "../parameters.txt"
+forbiddenFile      = "../forbidden.txt"
+targetRunner       = "../target-runner"
+
+trainInstancesDir  = "../../instances/j120"
+trainInstancesFile = "instances-train.txt"
+
+## After tuning, the elite configurations are evaluated on the test instances
+testInstancesDir   = "../../instances/j120"
+testInstancesFile  = "instances-test.txt"
+
+maxExperiments     = 2000
+parallel           = 16
