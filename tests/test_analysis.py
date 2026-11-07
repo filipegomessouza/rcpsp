@@ -98,7 +98,7 @@ def test_convergence_figure_plots_only_the_requested_run(history_path: Path) -> 
     assert list(best_makespan_line.get_xdata()) == [0, 1]
     assert list(best_makespan_line.get_ydata()) == [52, 44]
     assert list(best_known_line.get_ydata()) == [43, 43]
-    assert axes.get_title() == "j301_1 - run 2"
+    assert axes.get_title() == "j301_1"
 
 @pytest.mark.parametrize("instance, run", [("j303_1", 1), ("j302_1", 2)])
 def test_convergence_plot_rejects_missing_instance_or_run(tmp_path: Path, history_path: Path, instance: str, run: int) -> None:

@@ -1,5 +1,6 @@
 import pandas as pd
 from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
 from pathlib import Path
 
 class Analysis:
@@ -55,6 +56,7 @@ class Analysis:
 
         axes.set_xlabel("Generation")
         axes.set_ylabel("Makespan")
+        axes.yaxis.set_major_locator(MaxNLocator(integer=True))
         axes.set_title(f"{instance_name}")
         axes.legend()
 
