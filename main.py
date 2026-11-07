@@ -6,8 +6,13 @@ from src.Decoder import Decoder
 from src.InstanceReader import InstanceReader
 from src.Runner import Runner
 
-RUNS_PATH = "results/j30.csv"
-SUMMARY_PATH = "results/j30_summary.csv"
+INSTANCE_DIRECTORIES = [
+    Path("instances/j30"),
+    Path("instances/j60"),
+    Path("instances/j120"),
+]
+
+RESULTS_DIRECTORY = Path("results")
 
 brkga = Brkga(
     decoder=Decoder(),
@@ -17,12 +22,18 @@ brkga = Brkga(
     elite_inheritance_probability=0.7,
     num_generations=1000,
     num_generations_without_improvement=100,
-    time_limit_seconds=60.0
+    time_limit_seconds=600.0
 )
 
 reader = InstanceReader(BestKnownSolutions.from_directory("lower_bounds"))
-instances = [reader.read(path) for path in sorted(Path("instances/j30").glob("*.sm"))]
+runner = Runner(brkga, num_runs=5, base_seed=42)
+analysis = Analysis()
 
-Runner(brkga, num_runs=5, base_seed=42).run(instances, RUNS_PATH)
+for directory in INSTANCE_DIRECTORIES:
+    runs_path = RESULTS_DIRECTORY / f"{directory.name}.csv"
+    summary_path = RESULTS_DIRECTORY / f"{directory.name}_summary.csv"
 
-print(Analysis().grouped_results(RUNS_PATH, SUMMARY_PATH))
+    instances = [reader.read(path) for path in sorted(directory.glob("*.sm"))]
+    runner.run(instances, runs_path)
+
+    print(analysis.grouped_results(runs_path, summary_path))
