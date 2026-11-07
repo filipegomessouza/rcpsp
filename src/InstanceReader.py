@@ -14,6 +14,7 @@ class InstanceReader:
         self._best_known_solutions = best_known_solutions
 
     def read(self, path: str | Path) -> Instance:
+        name = Path(path).stem
         lines = [line.strip() for line in Path(path).read_text().splitlines()]
 
         num_tasks = self._read_header_value(lines, "jobs (incl. supersource/sink )")
@@ -30,9 +31,10 @@ class InstanceReader:
         successors, successors_offsets = self._to_csr(successors_by_task)
         predecessors, predecessors_offsets = self._to_csr(predecessors_by_task)
         predecessors_tasks = self._csr_owners(predecessors_offsets)
-        best_known = self._best_known_solutions.get(Path(path).stem)
+        best_known = self._best_known_solutions.get(name)
 
         return Instance(
+            name=name,
             horizon=horizon,
             durations=durations,
             resources=resources,

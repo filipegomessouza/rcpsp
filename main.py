@@ -1,8 +1,12 @@
-import numpy as np
-from src.Decoder import Decoder
-from src.Brkga import Brkga
+from pathlib import Path
+from src.Analysis import Analysis
 from src.BestKnownSolutions import BestKnownSolutions
+from src.Brkga import Brkga
+from src.Decoder import Decoder
 from src.InstanceReader import InstanceReader
+from src.Runner import Runner
+
+OUTPUT_PATH = "results/j30.csv"
 
 brkga = Brkga(
     decoder=Decoder(),
@@ -15,7 +19,9 @@ brkga = Brkga(
     time_limit_seconds=60.0
 )
 
-instance = InstanceReader(BestKnownSolutions.from_directory("lower_bounds")).read("instances/j30/j301_1.sm")
-_, fitness = brkga.run(instance, np.random.default_rng(42))
+reader = InstanceReader(BestKnownSolutions.from_directory("lower_bounds"))
+instances = [reader.read(path) for path in sorted(Path("instances/j30").glob("*.sm"))]
 
-print(fitness, instance.best_known_makespan)
+Runner(brkga, num_runs=5, base_seed=42).run(instances, OUTPUT_PATH)
+
+print(Analysis().read(OUTPUT_PATH))

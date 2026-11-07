@@ -8,6 +8,7 @@ class Instance(NamedTuple):
     Precedences are stored in CSR format: the successors of task i are successors[successors_offsets[i]:successors_offsets[i + 1]].
     predecessors_tasks[k] is the task that has predecessors[k] as a predecessor.
     """
+    name: str                                   # file name without extension (e.g. 'j301_1')
     horizon: int
     durations: npt.NDArray[np.int64]            # (num_tasks,)
     resources: npt.NDArray[np.int64]            # (num_tasks, num_resources)

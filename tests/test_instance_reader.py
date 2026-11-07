@@ -65,6 +65,9 @@ def neighbors(values: np.ndarray, offsets: np.ndarray, task: int) -> list[int]:
 def instance(tmp_path: Path) -> Instance:
     return make_reader().read(write_instance(tmp_path, SAMPLE_INSTANCE))
 
+def test_read_returns_name(instance: Instance) -> None:
+    assert instance.name == "j301_1"
+
 def test_read_returns_horizon(instance: Instance) -> None:
     assert instance.horizon == 12
 

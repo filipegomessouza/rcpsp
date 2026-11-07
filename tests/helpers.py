@@ -6,6 +6,7 @@ def make_instance(num_tasks: int) -> Instance:
     empty = np.zeros(0, dtype=np.int64)
 
     return Instance(
+        name="instance",
         horizon=0,
         durations=np.zeros(num_tasks, dtype=np.int64),
         resources=np.zeros((num_tasks, 1), dtype=np.int64),
