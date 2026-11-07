@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
 import pytest
-from src.BestKnownSolutions import BestKnownSolution, BestKnownSolutions
+from src.BestKnownSolution import BestKnownSolution
+from src.BestKnownSolutions import BestKnownSolutions
 
 LOWER_BOUNDS_DIR = Path(__file__).parent.parent / "lower_bounds"
 

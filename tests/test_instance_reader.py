@@ -1,7 +1,8 @@
 from pathlib import Path
 import numpy as np
 import pytest
-from src.BestKnownSolutions import BestKnownSolution, BestKnownSolutions
+from src.BestKnownSolution import BestKnownSolution
+from src.BestKnownSolutions import BestKnownSolutions
 from src.InstanceReader import InstanceReader
 from src.Instance import Instance
 

@@ -1,10 +1,6 @@
 import json
 from pathlib import Path
-from typing import NamedTuple
-
-class BestKnownSolution(NamedTuple):
-    makespan: int           # upper bound; equals the optimal makespan when is_proven_optimal
-    is_proven_optimal: bool
+from src.BestKnownSolution import BestKnownSolution
 
 class BestKnownSolutions:
     """Best known makespans of PSPLIB instances, indexed by instance name (e.g. 'j301_1')."""
