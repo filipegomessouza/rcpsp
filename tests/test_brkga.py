@@ -329,3 +329,19 @@ def test_run_with_num_evaluations_equal_to_population_size_evaluates_only_initia
     make_brkga(decoder, num_evaluations=POPULATION_SIZE).run(INSTANCE, rng)
 
     assert decoder.calls == POPULATION_SIZE
+
+class ThreeSchedulesDecoder(SortingDecoder):
+    NUM_SCHEDULES_PER_DECODE = 3
+
+def test_run_counts_every_schedule_of_the_decoder_as_an_evaluation(rng: Rng) -> None:
+    decoder = ThreeSchedulesDecoder()
+
+    make_brkga(decoder, num_evaluations=3 * (POPULATION_SIZE + 2 * NUM_NON_ELITE)).run(INSTANCE, rng)
+
+    assert decoder.calls == POPULATION_SIZE + 2 * NUM_NON_ELITE
+
+def test_constructor_requires_num_evaluations_to_cover_every_schedule_of_the_initial_population() -> None:
+    make_brkga(ThreeSchedulesDecoder(), num_evaluations=3 * POPULATION_SIZE)
+
+    with pytest.raises(ValueError, match=r"num_evaluations must be greater than or equal to population_size \* NUM_SCHEDULES_PER_DECODE \(150\)"):
+        make_brkga(ThreeSchedulesDecoder(), num_evaluations=3 * POPULATION_SIZE - 1)

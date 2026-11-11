@@ -2,7 +2,7 @@ from pathlib import Path
 from src.Analysis import Analysis
 from src.BestKnownSolutions import BestKnownSolutions
 from src.Brkga import Brkga
-from src.Decoder import Decoder
+from src.ForwardBackwardDecoder import ForwardBackwardDecoder
 from src.InstanceReader import InstanceReader
 from src.Runner import Runner
 
@@ -17,7 +17,7 @@ INSTANCES_FILE = Path("experiments.txt")  # only the instances listed here are r
 RESULTS_DIRECTORY = Path("results")
 
 brkga = Brkga(
-    decoder=Decoder(),
+    decoder=ForwardBackwardDecoder(),
     population_size=123,
     elite_fraction=0.1296,
     mutant_fraction=0.1244,

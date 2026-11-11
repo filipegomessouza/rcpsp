@@ -4,6 +4,8 @@ from src.Instance import Instance
 from src.types import Chromosome, Fitness, Population
 
 class BaseDecoder(ABC):
+    NUM_SCHEDULES_PER_DECODE = 1  # schedules generated to decode one chromosome, counted as evaluations by the BRKGA
+
     @abstractmethod
     def decode(self, chromosome: Chromosome, instance: Instance) -> tuple[Chromosome, int]:
         pass

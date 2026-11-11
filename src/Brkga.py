@@ -70,7 +70,7 @@ class Brkga:
 
         if self._num_evaluations is not None:
             validator.validate_positive_integer(self._num_evaluations, "num_evaluations")
-            validator.validate_greater_than_or_equal(self._num_evaluations, self._population_size, "num_evaluations", "population_size")
+            validator.validate_greater_than_or_equal(self._num_evaluations, self._population_size * self._decoder.NUM_SCHEDULES_PER_DECODE, "num_evaluations", "population_size * NUM_SCHEDULES_PER_DECODE")
 
     def _validate_population_partition(self, validator: Validator) -> None:
         validator.validate_positive_integer(self._num_elite, "num_elite")
@@ -96,7 +96,7 @@ class Brkga:
         chromosome_size = self._chromosome_size(instance)
         current_generation = 0
         generations_without_improvement = 0
-        num_evaluations = self._population_size
+        num_evaluations = self._population_size * self._decoder.NUM_SCHEDULES_PER_DECODE
         target_fitness = self._target_fitness(instance)
 
         population_chromosomes, population_fitness = self._evaluate(self._generate_initial_population(chromosome_size, rng), instance)
@@ -110,7 +110,7 @@ class Brkga:
             population_indexes = self._sort_population_indexes(population_fitness)
 
             current_generation += 1
-            num_evaluations += self._num_non_elite
+            num_evaluations += self._num_non_elite * self._decoder.NUM_SCHEDULES_PER_DECODE
 
             if population_fitness[population_indexes[0]] < best_fitness:
                 best_fitness = population_fitness[population_indexes[0]]

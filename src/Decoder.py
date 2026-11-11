@@ -23,7 +23,7 @@ class Decoder(BaseDecoder):
         return population.copy(), _decode_population(population, *self._schedule_arrays(instance))
 
     def _construct_active_schedule(self, chromosome: Chromosome, instance: Instance) -> np.ndarray:
-        return _construct_active_schedule(chromosome, *self._schedule_arrays(instance))
+        return _construct_active_schedule(chromosome, 0, len(instance.durations) - 1, *self._schedule_arrays(instance))
 
     def _schedule_arrays(self, instance: Instance) -> tuple:
         """The fields of the instance used by the numba functions, which do not receive the Instance itself."""
@@ -40,7 +40,14 @@ class Decoder(BaseDecoder):
 
     def _warm_up(self) -> None:
         """Decodes an instance with the source, one task and the sink, which compiles every numba function."""
-        schedule_arrays = (
+        schedule_arrays = self._warm_up_schedule_arrays()
+
+        _construct_active_schedule(np.zeros(1), 0, 2, *schedule_arrays)
+        _decode_population(np.zeros((1, 1)), *schedule_arrays)
+
+    def _warm_up_schedule_arrays(self) -> tuple:
+        """Schedule arrays of an instance with the source, one task and the sink."""
+        return (
             1,
             np.array([0, 1, 0], dtype=np.int64),
             np.array([[0], [1], [0]], dtype=np.int64),
@@ -51,33 +58,30 @@ class Decoder(BaseDecoder):
             np.array([0, 0, 1, 2], dtype=np.int64),
         )
 
-        _construct_active_schedule(np.zeros(1), *schedule_arrays)
-        _decode_population(np.zeros((1, 1)), *schedule_arrays)
-
 @njit(parallel=True, cache=True)
 def _decode_population(population, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
     fitness = np.empty(len(population), dtype=np.int64)
 
     for index in prange(len(population)):
-        finish_times = _construct_active_schedule(population[index], horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets)
+        finish_times = _construct_active_schedule(population[index], 0, len(durations) - 1, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets)
         fitness[index] = finish_times[-1]
 
     return fitness
 
 @njit(cache=True)
-def _construct_active_schedule(chromosome, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
+def _construct_active_schedule(priorities, source, sink, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
+    """Serial SGS from source to sink. Swapping successors with predecessors (and source with sink) schedules the reverse network."""
     num_tasks = len(durations)
-    sink = num_tasks - 1
 
     finish_times = np.zeros(num_tasks, dtype=np.int64)
     scheduled = np.zeros(num_tasks, dtype=np.bool_)
     unscheduled_predecessors = np.diff(predecessors_offsets)
     remaining_resources = _available_resources(horizon, available_resources)
 
-    _mark_scheduled(0, scheduled, unscheduled_predecessors, successors, successors_offsets)
+    _mark_scheduled(source, scheduled, unscheduled_predecessors, successors, successors_offsets)
 
     for _ in range(num_tasks - 2):
-        task = _highest_priority_task(chromosome, scheduled, unscheduled_predecessors)
+        task = _highest_priority_task(priorities, scheduled, unscheduled_predecessors)
 
         earliest_finish_time = _earliest_finish_time(task, finish_times, durations, predecessors, predecessors_offsets)
         finish_times[task] = _finish_time(task, earliest_finish_time, finish_times, scheduled, remaining_resources, durations, resources)
@@ -107,10 +111,10 @@ def _mark_scheduled(task, scheduled, unscheduled_predecessors, successors, succe
         unscheduled_predecessors[successors[index]] -= 1
 
 @njit(cache=True)
-def _highest_priority_task(chromosome, scheduled, unscheduled_predecessors):
-    """Eligible task (unscheduled, with every predecessor scheduled) with the lowest gene; ties go to the lowest task.
+def _highest_priority_task(priorities, scheduled, unscheduled_predecessors):
+    """Eligible task (unscheduled, with every predecessor scheduled) with the lowest priority value; ties go to the lowest task.
 
-    The chromosome has no genes for the source and the sink, so the gene of task j is chromosome[j - 1].
+    There are no priorities for the dummy tasks 0 and num_tasks - 1, so the priority of task j is priorities[j - 1].
     """
     highest_priority_task = -1
 
@@ -118,7 +122,7 @@ def _highest_priority_task(chromosome, scheduled, unscheduled_predecessors):
         if scheduled[task] or unscheduled_predecessors[task] > 0:
             continue
 
-        if highest_priority_task == -1 or chromosome[task - 1] < chromosome[highest_priority_task - 1]:
+        if highest_priority_task == -1 or priorities[task - 1] < priorities[highest_priority_task - 1]:
             highest_priority_task = task
 
     return highest_priority_task

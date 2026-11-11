@@ -16,10 +16,10 @@ sys.path.insert(0, str(ROOT))  # allows importing src when run outside the proje
 import numpy as np
 from src.BestKnownSolutions import BestKnownSolutions
 from src.Brkga import Brkga
-from src.Decoder import Decoder
+from src.ForwardBackwardDecoder import ForwardBackwardDecoder
 from src.InstanceReader import InstanceReader
 
-# Evaluation budget of each run, by instance group (the folder of the instance file)
+# Evaluation budget (number of schedules generated) of each run, by instance group (the folder of the instance file)
 NUM_EVALUATIONS_BY_GROUP = {
     "j30": 1_000,
     "j60": 50_000,
@@ -49,7 +49,7 @@ def main(arguments: list[str]) -> None:
 
     instance = InstanceReader(BestKnownSolutions.from_directory(ROOT / "lower_bounds")).read(instance_path)
     brkga = Brkga(
-        decoder=Decoder(),
+        decoder=ForwardBackwardDecoder(),
         population_size=configuration.population_size,
         elite_fraction=configuration.elite_fraction,
         mutant_fraction=configuration.mutant_fraction,
