@@ -1,6 +1,34 @@
-"""Numba functions shared by the decoders: the serial schedule generation scheme and the forward-backward improvement."""
+"""Functions shared by the decoders: the serial schedule generation scheme and the forward-backward improvement, compiled
+with numba, and the schedule arrays they receive."""
 from numba import njit
+from src.Instance import Instance
 import numpy as np
+
+def schedule_arrays(instance: Instance) -> tuple:
+    """The fields of the instance used by the numba functions, which do not receive the Instance itself."""
+    return (
+        instance.horizon,
+        instance.durations,
+        instance.resources,
+        instance.available_resources,
+        instance.successors,
+        instance.successors_offsets,
+        instance.predecessors,
+        instance.predecessors_offsets,
+    )
+
+def warm_up_schedule_arrays() -> tuple:
+    """Schedule arrays of an instance with the source, one task and the sink, decoded to compile the numba functions."""
+    return (
+        1,
+        np.array([0, 1, 0], dtype=np.int64),
+        np.array([[0], [1], [0]], dtype=np.int64),
+        np.array([1], dtype=np.int64),
+        np.array([1, 2], dtype=np.int64),
+        np.array([0, 1, 2, 2], dtype=np.int64),
+        np.array([0, 1], dtype=np.int64),
+        np.array([0, 0, 1, 2], dtype=np.int64),
+    )
 
 @njit(cache=True)
 def _construct_active_schedule(priorities, source, sink, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):

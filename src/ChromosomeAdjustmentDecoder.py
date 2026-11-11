@@ -1,32 +1,39 @@
 from numba import njit, prange
-from src.ForwardBackwardDecoder import ForwardBackwardDecoder
+from src.BaseDecoder import BaseDecoder
 from src.Instance import Instance
-from src.scheduling import _forward_backward_improvement
+from src.scheduling import _forward_backward_improvement, schedule_arrays, warm_up_schedule_arrays
 from src.types import Chromosome, Fitness, Population
 import numpy as np
 
-class ChromosomeAdjustmentDecoder(ForwardBackwardDecoder):
+class ChromosomeAdjustmentDecoder(BaseDecoder):
     """Forward-backward improvement followed by the chromosome adjustment of Gonçalves, Resende and Mendes (2011), Sect. 2.5.
 
     The genes of the chromosome are reordered to agree with the start times of the improved schedule, and the adjusted
     chromosome is returned in place of the original one.
+
+    The population is decoded in parallel. Creating the decoder compiles the numba functions (or loads them from the cache),
+    so that the compilation time is not measured as part of a run.
     """
 
+    NUM_SCHEDULES_PER_DECODE = 3  # initial schedule, forward pass and backward pass
+
+    def __init__(self) -> None:
+        self._warm_up()
+
     def decode(self, chromosome: Chromosome, instance: Instance) -> tuple[Chromosome, int]:
-        finish_times = self._forward_backward_improvement(chromosome, instance)
+        finish_times = _forward_backward_improvement(chromosome, *schedule_arrays(instance))
 
         return _adjust_chromosome(chromosome, finish_times, instance.durations), int(finish_times[-1])
 
     def decode_population(self, population: Population, instance: Instance) -> tuple[Population, Fitness]:
-        return _decode_population(population, *self._schedule_arrays(instance))
+        return _decode_population(population, *schedule_arrays(instance))
 
     def _warm_up(self) -> None:
         """Decodes an instance with the source, one task and the sink, which compiles every numba function."""
-        super()._warm_up()
-        schedule_arrays = self._warm_up_schedule_arrays()
+        arrays = warm_up_schedule_arrays()
 
-        _adjust_chromosome(np.zeros(1), np.zeros(3, dtype=np.int64), schedule_arrays[1])
-        _decode_population(np.zeros((1, 1)), *schedule_arrays)
+        _adjust_chromosome(np.zeros(1), _forward_backward_improvement(np.zeros(1), *arrays), arrays[1])
+        _decode_population(np.zeros((1, 1)), *arrays)
 
 @njit(parallel=True, cache=True)
 def _decode_population(population, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
