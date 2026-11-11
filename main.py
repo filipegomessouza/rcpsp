@@ -2,9 +2,7 @@ from pathlib import Path
 from src.Analysis import Analysis
 from src.BestKnownSolutions import BestKnownSolutions
 from src.Brkga import Brkga
-from src.ChromosomeAdjustmentDecoder import ChromosomeAdjustmentDecoder
-from src.Decoder import Decoder
-from src.ForwardBackwardDecoder import ForwardBackwardDecoder
+from src.experiment_settings import DECODERS, num_evaluations, population_size
 from src.Instance import Instance
 from src.InstanceReader import InstanceReader
 from src.Runner import Runner
@@ -16,53 +14,49 @@ INSTANCE_DIRECTORIES = [
     # Path("instances/test"),
 ]
 
-DECODERS = {
-    "sgs": Decoder(),
-    "fbi": ForwardBackwardDecoder(),
-    "fbi_chromosome_adjustment": ChromosomeAdjustmentDecoder(),
-}
-
 INSTANCES_FILE = Path("experiments.txt")  # only the instances listed here are run
-RESULTS_DIRECTORY = Path("results")
-POPULATION_SIZE_PER_ACTIVITY = 10
+RESULTS_DIRECTORY = Path("results")       # the results of each decoder go to results/<decoder name>/
 
-def num_activities(instances: list[Instance], directory: Path) -> int:
-    """Number of activities (without the source and the sink), which must be the same for every instance of the directory."""
-    sizes = {len(instance.durations) - 2 for instance in instances}
+def directory_population_size(instances: list[Instance], directory: Path) -> int:
+    """Population size shared by the instances of the directory, which must all have the same number of activities."""
+    sizes = {population_size(instance) for instance in instances}
 
     if len(sizes) != 1:
-        raise ValueError(f"The instances of {directory} must all have the same number of activities, but have {sorted(sizes)}.")
+        raise ValueError(f"The instances of {directory} must all have the same number of activities, but give population sizes {sorted(sizes)}.")
 
     return sizes.pop()
 
+decoders = {decoder_name: decoder_class() for decoder_name, decoder_class in DECODERS.items()}
 reader = InstanceReader(BestKnownSolutions.from_directory("lower_bounds"))
 analysis = Analysis()
 selected_paths = [Path(line) for line in INSTANCES_FILE.read_text().split()]
 
 for directory in INSTANCE_DIRECTORIES:
     instances = [reader.read(path) for path in sorted(path for path in selected_paths if path.parent == directory)]
-    population_size = POPULATION_SIZE_PER_ACTIVITY * num_activities(instances, directory)
+    population = directory_population_size(instances, directory)
+    evaluations = num_evaluations(directory.name)  # the same budget used by irace
 
-    for decoder_name, decoder in DECODERS.items():
+    for decoder_name, decoder in decoders.items():
         brkga = Brkga(
             decoder=decoder,
-            population_size=population_size,
+            population_size=population,
             elite_fraction=0.2,
             mutant_fraction=0.1,
             elite_inheritance_probability=0.7,
             num_generations=None,
             num_generations_without_improvement=None,
             time_limit_seconds=None,
-            num_evaluations=50000
+            num_evaluations=evaluations,
         )
 
+        # Every decoder starts from the same base seed, so the runs of the decoders are paired
         runner = Runner(brkga, num_runs=5, base_seed=42)
 
         runs_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}.csv"
         summary_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_summary.csv"
         history_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_history.csv"
 
-        print(f"Decoder {decoder_name}, population size {population_size}")
+        print(f"Decoder {decoder_name}, population size {population}, {evaluations} evaluations")
         runner.run(instances, runs_path, history_path)
 
         print(analysis.grouped_results(runs_path, summary_path))

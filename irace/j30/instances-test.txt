@@ -1,182 +1,546 @@
-j3010_1.sm
-j3010_2.sm
-j3010_5.sm
-j3010_6.sm
-j3011_10.sm
-j3011_2.sm
-j3011_7.sm
-j3011_9.sm
-j3012_2.sm
-j3012_4.sm
-j3012_5.sm
-j3012_9.sm
-j3013_3.sm
-j3013_5.sm
-j3013_7.sm
-j3013_8.sm
-j3014_10.sm
-j3014_5.sm
-j3014_7.sm
-j3014_9.sm
-j3015_4.sm
-j3015_6.sm
-j3015_7.sm
-j3015_9.sm
-j3016_2.sm
-j3016_3.sm
-j3016_4.sm
-j3016_6.sm
-j3017_1.sm
-j3017_3.sm
-j3017_5.sm
-j3017_9.sm
-j3018_10.sm
-j3018_2.sm
-j3018_3.sm
-j3018_9.sm
-j3019_2.sm
-j3019_5.sm
-j3019_7.sm
-j3019_8.sm
-j3020_10.sm
-j3020_2.sm
-j3020_4.sm
-j3020_8.sm
-j3021_1.sm
-j3021_10.sm
-j3021_2.sm
-j3021_3.sm
-j3022_1.sm
-j3022_2.sm
-j3022_4.sm
-j3022_5.sm
-j3023_1.sm
-j3023_10.sm
-j3023_3.sm
-j3023_8.sm
-j3024_10.sm
-j3024_2.sm
-j3024_5.sm
-j3024_7.sm
-j3025_1.sm
-j3025_2.sm
-j3025_3.sm
-j3025_9.sm
-j3026_2.sm
-j3026_4.sm
-j3026_5.sm
-j3026_7.sm
-j3027_1.sm
-j3027_10.sm
-j3027_4.sm
-j3027_8.sm
-j3028_1.sm
-j3028_10.sm
-j3028_3.sm
-j3028_9.sm
-j3029_3.sm
-j3029_6.sm
-j3029_7.sm
-j3029_8.sm
-j3030_1.sm
-j3030_10.sm
-j3030_6.sm
-j3030_9.sm
-j3031_10.sm
-j3031_2.sm
-j3031_5.sm
-j3031_8.sm
-j3032_3.sm
-j3032_4.sm
-j3032_5.sm
-j3032_8.sm
-j3033_1.sm
-j3033_4.sm
-j3033_6.sm
-j3033_9.sm
-j3034_10.sm
-j3034_2.sm
-j3034_5.sm
-j3034_8.sm
-j3035_10.sm
-j3035_2.sm
-j3035_5.sm
-j3035_6.sm
-j3036_2.sm
-j3036_5.sm
-j3036_6.sm
-j3036_9.sm
-j3037_10.sm
-j3037_2.sm
-j3037_4.sm
-j3037_9.sm
-j3038_2.sm
-j3038_5.sm
-j3038_7.sm
-j3038_9.sm
-j3039_10.sm
-j3039_6.sm
-j3039_7.sm
-j3039_8.sm
-j303_10.sm
-j303_7.sm
-j3040_1.sm
-j3040_10.sm
-j3040_4.sm
-j3040_9.sm
-j3041_1.sm
-j3041_10.sm
-j3041_2.sm
-j3041_4.sm
-j3042_3.sm
-j3042_4.sm
-j3042_6.sm
-j3042_9.sm
-j3043_10.sm
-j3043_6.sm
-j3043_7.sm
-j3043_8.sm
-j3044_2.sm
-j3044_3.sm
-j3044_5.sm
-j3044_9.sm
-j3045_10.sm
-j3045_2.sm
-j3045_6.sm
-j3045_9.sm
-j3046_2.sm
-j3046_5.sm
-j3046_6.sm
-j3046_9.sm
-j3047_10.sm
-j3047_2.sm
-j3047_5.sm
-j3047_8.sm
-j3048_1.sm
-j3048_2.sm
-j3048_6.sm
-j3048_7.sm
-j304_10.sm
-j304_2.sm
-j304_4.sm
-j304_5.sm
-j305_1.sm
-j305_3.sm
-j305_6.sm
-j305_8.sm
-j306_10.sm
-j306_3.sm
-j306_5.sm
-j306_6.sm
-j307_1.sm
-j307_3.sm
-j307_4.sm
-j307_8.sm
-j308_1.sm
-j308_7.sm
-j308_8.sm
-j308_9.sm
-j309_3.sm
-j309_4.sm
-j309_6.sm
-j309_9.sm
+j3010_1.sm --decoder sgs
+j3010_1.sm --decoder fbi
+j3010_1.sm --decoder fbi_chromosome_adjustment
+j3010_2.sm --decoder sgs
+j3010_2.sm --decoder fbi
+j3010_2.sm --decoder fbi_chromosome_adjustment
+j3010_5.sm --decoder sgs
+j3010_5.sm --decoder fbi
+j3010_5.sm --decoder fbi_chromosome_adjustment
+j3010_6.sm --decoder sgs
+j3010_6.sm --decoder fbi
+j3010_6.sm --decoder fbi_chromosome_adjustment
+j3011_10.sm --decoder sgs
+j3011_10.sm --decoder fbi
+j3011_10.sm --decoder fbi_chromosome_adjustment
+j3011_2.sm --decoder sgs
+j3011_2.sm --decoder fbi
+j3011_2.sm --decoder fbi_chromosome_adjustment
+j3011_7.sm --decoder sgs
+j3011_7.sm --decoder fbi
+j3011_7.sm --decoder fbi_chromosome_adjustment
+j3011_9.sm --decoder sgs
+j3011_9.sm --decoder fbi
+j3011_9.sm --decoder fbi_chromosome_adjustment
+j3012_2.sm --decoder sgs
+j3012_2.sm --decoder fbi
+j3012_2.sm --decoder fbi_chromosome_adjustment
+j3012_4.sm --decoder sgs
+j3012_4.sm --decoder fbi
+j3012_4.sm --decoder fbi_chromosome_adjustment
+j3012_5.sm --decoder sgs
+j3012_5.sm --decoder fbi
+j3012_5.sm --decoder fbi_chromosome_adjustment
+j3012_9.sm --decoder sgs
+j3012_9.sm --decoder fbi
+j3012_9.sm --decoder fbi_chromosome_adjustment
+j3013_3.sm --decoder sgs
+j3013_3.sm --decoder fbi
+j3013_3.sm --decoder fbi_chromosome_adjustment
+j3013_5.sm --decoder sgs
+j3013_5.sm --decoder fbi
+j3013_5.sm --decoder fbi_chromosome_adjustment
+j3013_7.sm --decoder sgs
+j3013_7.sm --decoder fbi
+j3013_7.sm --decoder fbi_chromosome_adjustment
+j3013_8.sm --decoder sgs
+j3013_8.sm --decoder fbi
+j3013_8.sm --decoder fbi_chromosome_adjustment
+j3014_10.sm --decoder sgs
+j3014_10.sm --decoder fbi
+j3014_10.sm --decoder fbi_chromosome_adjustment
+j3014_5.sm --decoder sgs
+j3014_5.sm --decoder fbi
+j3014_5.sm --decoder fbi_chromosome_adjustment
+j3014_7.sm --decoder sgs
+j3014_7.sm --decoder fbi
+j3014_7.sm --decoder fbi_chromosome_adjustment
+j3014_9.sm --decoder sgs
+j3014_9.sm --decoder fbi
+j3014_9.sm --decoder fbi_chromosome_adjustment
+j3015_4.sm --decoder sgs
+j3015_4.sm --decoder fbi
+j3015_4.sm --decoder fbi_chromosome_adjustment
+j3015_6.sm --decoder sgs
+j3015_6.sm --decoder fbi
+j3015_6.sm --decoder fbi_chromosome_adjustment
+j3015_7.sm --decoder sgs
+j3015_7.sm --decoder fbi
+j3015_7.sm --decoder fbi_chromosome_adjustment
+j3015_9.sm --decoder sgs
+j3015_9.sm --decoder fbi
+j3015_9.sm --decoder fbi_chromosome_adjustment
+j3016_2.sm --decoder sgs
+j3016_2.sm --decoder fbi
+j3016_2.sm --decoder fbi_chromosome_adjustment
+j3016_3.sm --decoder sgs
+j3016_3.sm --decoder fbi
+j3016_3.sm --decoder fbi_chromosome_adjustment
+j3016_4.sm --decoder sgs
+j3016_4.sm --decoder fbi
+j3016_4.sm --decoder fbi_chromosome_adjustment
+j3016_6.sm --decoder sgs
+j3016_6.sm --decoder fbi
+j3016_6.sm --decoder fbi_chromosome_adjustment
+j3017_1.sm --decoder sgs
+j3017_1.sm --decoder fbi
+j3017_1.sm --decoder fbi_chromosome_adjustment
+j3017_3.sm --decoder sgs
+j3017_3.sm --decoder fbi
+j3017_3.sm --decoder fbi_chromosome_adjustment
+j3017_5.sm --decoder sgs
+j3017_5.sm --decoder fbi
+j3017_5.sm --decoder fbi_chromosome_adjustment
+j3017_9.sm --decoder sgs
+j3017_9.sm --decoder fbi
+j3017_9.sm --decoder fbi_chromosome_adjustment
+j3018_10.sm --decoder sgs
+j3018_10.sm --decoder fbi
+j3018_10.sm --decoder fbi_chromosome_adjustment
+j3018_2.sm --decoder sgs
+j3018_2.sm --decoder fbi
+j3018_2.sm --decoder fbi_chromosome_adjustment
+j3018_3.sm --decoder sgs
+j3018_3.sm --decoder fbi
+j3018_3.sm --decoder fbi_chromosome_adjustment
+j3018_9.sm --decoder sgs
+j3018_9.sm --decoder fbi
+j3018_9.sm --decoder fbi_chromosome_adjustment
+j3019_2.sm --decoder sgs
+j3019_2.sm --decoder fbi
+j3019_2.sm --decoder fbi_chromosome_adjustment
+j3019_5.sm --decoder sgs
+j3019_5.sm --decoder fbi
+j3019_5.sm --decoder fbi_chromosome_adjustment
+j3019_7.sm --decoder sgs
+j3019_7.sm --decoder fbi
+j3019_7.sm --decoder fbi_chromosome_adjustment
+j3019_8.sm --decoder sgs
+j3019_8.sm --decoder fbi
+j3019_8.sm --decoder fbi_chromosome_adjustment
+j3020_10.sm --decoder sgs
+j3020_10.sm --decoder fbi
+j3020_10.sm --decoder fbi_chromosome_adjustment
+j3020_2.sm --decoder sgs
+j3020_2.sm --decoder fbi
+j3020_2.sm --decoder fbi_chromosome_adjustment
+j3020_4.sm --decoder sgs
+j3020_4.sm --decoder fbi
+j3020_4.sm --decoder fbi_chromosome_adjustment
+j3020_8.sm --decoder sgs
+j3020_8.sm --decoder fbi
+j3020_8.sm --decoder fbi_chromosome_adjustment
+j3021_1.sm --decoder sgs
+j3021_1.sm --decoder fbi
+j3021_1.sm --decoder fbi_chromosome_adjustment
+j3021_10.sm --decoder sgs
+j3021_10.sm --decoder fbi
+j3021_10.sm --decoder fbi_chromosome_adjustment
+j3021_2.sm --decoder sgs
+j3021_2.sm --decoder fbi
+j3021_2.sm --decoder fbi_chromosome_adjustment
+j3021_3.sm --decoder sgs
+j3021_3.sm --decoder fbi
+j3021_3.sm --decoder fbi_chromosome_adjustment
+j3022_1.sm --decoder sgs
+j3022_1.sm --decoder fbi
+j3022_1.sm --decoder fbi_chromosome_adjustment
+j3022_2.sm --decoder sgs
+j3022_2.sm --decoder fbi
+j3022_2.sm --decoder fbi_chromosome_adjustment
+j3022_4.sm --decoder sgs
+j3022_4.sm --decoder fbi
+j3022_4.sm --decoder fbi_chromosome_adjustment
+j3022_5.sm --decoder sgs
+j3022_5.sm --decoder fbi
+j3022_5.sm --decoder fbi_chromosome_adjustment
+j3023_1.sm --decoder sgs
+j3023_1.sm --decoder fbi
+j3023_1.sm --decoder fbi_chromosome_adjustment
+j3023_10.sm --decoder sgs
+j3023_10.sm --decoder fbi
+j3023_10.sm --decoder fbi_chromosome_adjustment
+j3023_3.sm --decoder sgs
+j3023_3.sm --decoder fbi
+j3023_3.sm --decoder fbi_chromosome_adjustment
+j3023_8.sm --decoder sgs
+j3023_8.sm --decoder fbi
+j3023_8.sm --decoder fbi_chromosome_adjustment
+j3024_10.sm --decoder sgs
+j3024_10.sm --decoder fbi
+j3024_10.sm --decoder fbi_chromosome_adjustment
+j3024_2.sm --decoder sgs
+j3024_2.sm --decoder fbi
+j3024_2.sm --decoder fbi_chromosome_adjustment
+j3024_5.sm --decoder sgs
+j3024_5.sm --decoder fbi
+j3024_5.sm --decoder fbi_chromosome_adjustment
+j3024_7.sm --decoder sgs
+j3024_7.sm --decoder fbi
+j3024_7.sm --decoder fbi_chromosome_adjustment
+j3025_1.sm --decoder sgs
+j3025_1.sm --decoder fbi
+j3025_1.sm --decoder fbi_chromosome_adjustment
+j3025_2.sm --decoder sgs
+j3025_2.sm --decoder fbi
+j3025_2.sm --decoder fbi_chromosome_adjustment
+j3025_3.sm --decoder sgs
+j3025_3.sm --decoder fbi
+j3025_3.sm --decoder fbi_chromosome_adjustment
+j3025_9.sm --decoder sgs
+j3025_9.sm --decoder fbi
+j3025_9.sm --decoder fbi_chromosome_adjustment
+j3026_2.sm --decoder sgs
+j3026_2.sm --decoder fbi
+j3026_2.sm --decoder fbi_chromosome_adjustment
+j3026_4.sm --decoder sgs
+j3026_4.sm --decoder fbi
+j3026_4.sm --decoder fbi_chromosome_adjustment
+j3026_5.sm --decoder sgs
+j3026_5.sm --decoder fbi
+j3026_5.sm --decoder fbi_chromosome_adjustment
+j3026_7.sm --decoder sgs
+j3026_7.sm --decoder fbi
+j3026_7.sm --decoder fbi_chromosome_adjustment
+j3027_1.sm --decoder sgs
+j3027_1.sm --decoder fbi
+j3027_1.sm --decoder fbi_chromosome_adjustment
+j3027_10.sm --decoder sgs
+j3027_10.sm --decoder fbi
+j3027_10.sm --decoder fbi_chromosome_adjustment
+j3027_4.sm --decoder sgs
+j3027_4.sm --decoder fbi
+j3027_4.sm --decoder fbi_chromosome_adjustment
+j3027_8.sm --decoder sgs
+j3027_8.sm --decoder fbi
+j3027_8.sm --decoder fbi_chromosome_adjustment
+j3028_1.sm --decoder sgs
+j3028_1.sm --decoder fbi
+j3028_1.sm --decoder fbi_chromosome_adjustment
+j3028_10.sm --decoder sgs
+j3028_10.sm --decoder fbi
+j3028_10.sm --decoder fbi_chromosome_adjustment
+j3028_3.sm --decoder sgs
+j3028_3.sm --decoder fbi
+j3028_3.sm --decoder fbi_chromosome_adjustment
+j3028_9.sm --decoder sgs
+j3028_9.sm --decoder fbi
+j3028_9.sm --decoder fbi_chromosome_adjustment
+j3029_3.sm --decoder sgs
+j3029_3.sm --decoder fbi
+j3029_3.sm --decoder fbi_chromosome_adjustment
+j3029_6.sm --decoder sgs
+j3029_6.sm --decoder fbi
+j3029_6.sm --decoder fbi_chromosome_adjustment
+j3029_7.sm --decoder sgs
+j3029_7.sm --decoder fbi
+j3029_7.sm --decoder fbi_chromosome_adjustment
+j3029_8.sm --decoder sgs
+j3029_8.sm --decoder fbi
+j3029_8.sm --decoder fbi_chromosome_adjustment
+j3030_1.sm --decoder sgs
+j3030_1.sm --decoder fbi
+j3030_1.sm --decoder fbi_chromosome_adjustment
+j3030_10.sm --decoder sgs
+j3030_10.sm --decoder fbi
+j3030_10.sm --decoder fbi_chromosome_adjustment
+j3030_6.sm --decoder sgs
+j3030_6.sm --decoder fbi
+j3030_6.sm --decoder fbi_chromosome_adjustment
+j3030_9.sm --decoder sgs
+j3030_9.sm --decoder fbi
+j3030_9.sm --decoder fbi_chromosome_adjustment
+j3031_10.sm --decoder sgs
+j3031_10.sm --decoder fbi
+j3031_10.sm --decoder fbi_chromosome_adjustment
+j3031_2.sm --decoder sgs
+j3031_2.sm --decoder fbi
+j3031_2.sm --decoder fbi_chromosome_adjustment
+j3031_5.sm --decoder sgs
+j3031_5.sm --decoder fbi
+j3031_5.sm --decoder fbi_chromosome_adjustment
+j3031_8.sm --decoder sgs
+j3031_8.sm --decoder fbi
+j3031_8.sm --decoder fbi_chromosome_adjustment
+j3032_3.sm --decoder sgs
+j3032_3.sm --decoder fbi
+j3032_3.sm --decoder fbi_chromosome_adjustment
+j3032_4.sm --decoder sgs
+j3032_4.sm --decoder fbi
+j3032_4.sm --decoder fbi_chromosome_adjustment
+j3032_5.sm --decoder sgs
+j3032_5.sm --decoder fbi
+j3032_5.sm --decoder fbi_chromosome_adjustment
+j3032_8.sm --decoder sgs
+j3032_8.sm --decoder fbi
+j3032_8.sm --decoder fbi_chromosome_adjustment
+j3033_1.sm --decoder sgs
+j3033_1.sm --decoder fbi
+j3033_1.sm --decoder fbi_chromosome_adjustment
+j3033_4.sm --decoder sgs
+j3033_4.sm --decoder fbi
+j3033_4.sm --decoder fbi_chromosome_adjustment
+j3033_6.sm --decoder sgs
+j3033_6.sm --decoder fbi
+j3033_6.sm --decoder fbi_chromosome_adjustment
+j3033_9.sm --decoder sgs
+j3033_9.sm --decoder fbi
+j3033_9.sm --decoder fbi_chromosome_adjustment
+j3034_10.sm --decoder sgs
+j3034_10.sm --decoder fbi
+j3034_10.sm --decoder fbi_chromosome_adjustment
+j3034_2.sm --decoder sgs
+j3034_2.sm --decoder fbi
+j3034_2.sm --decoder fbi_chromosome_adjustment
+j3034_5.sm --decoder sgs
+j3034_5.sm --decoder fbi
+j3034_5.sm --decoder fbi_chromosome_adjustment
+j3034_8.sm --decoder sgs
+j3034_8.sm --decoder fbi
+j3034_8.sm --decoder fbi_chromosome_adjustment
+j3035_10.sm --decoder sgs
+j3035_10.sm --decoder fbi
+j3035_10.sm --decoder fbi_chromosome_adjustment
+j3035_2.sm --decoder sgs
+j3035_2.sm --decoder fbi
+j3035_2.sm --decoder fbi_chromosome_adjustment
+j3035_5.sm --decoder sgs
+j3035_5.sm --decoder fbi
+j3035_5.sm --decoder fbi_chromosome_adjustment
+j3035_6.sm --decoder sgs
+j3035_6.sm --decoder fbi
+j3035_6.sm --decoder fbi_chromosome_adjustment
+j3036_2.sm --decoder sgs
+j3036_2.sm --decoder fbi
+j3036_2.sm --decoder fbi_chromosome_adjustment
+j3036_5.sm --decoder sgs
+j3036_5.sm --decoder fbi
+j3036_5.sm --decoder fbi_chromosome_adjustment
+j3036_6.sm --decoder sgs
+j3036_6.sm --decoder fbi
+j3036_6.sm --decoder fbi_chromosome_adjustment
+j3036_9.sm --decoder sgs
+j3036_9.sm --decoder fbi
+j3036_9.sm --decoder fbi_chromosome_adjustment
+j3037_10.sm --decoder sgs
+j3037_10.sm --decoder fbi
+j3037_10.sm --decoder fbi_chromosome_adjustment
+j3037_2.sm --decoder sgs
+j3037_2.sm --decoder fbi
+j3037_2.sm --decoder fbi_chromosome_adjustment
+j3037_4.sm --decoder sgs
+j3037_4.sm --decoder fbi
+j3037_4.sm --decoder fbi_chromosome_adjustment
+j3037_9.sm --decoder sgs
+j3037_9.sm --decoder fbi
+j3037_9.sm --decoder fbi_chromosome_adjustment
+j3038_2.sm --decoder sgs
+j3038_2.sm --decoder fbi
+j3038_2.sm --decoder fbi_chromosome_adjustment
+j3038_5.sm --decoder sgs
+j3038_5.sm --decoder fbi
+j3038_5.sm --decoder fbi_chromosome_adjustment
+j3038_7.sm --decoder sgs
+j3038_7.sm --decoder fbi
+j3038_7.sm --decoder fbi_chromosome_adjustment
+j3038_9.sm --decoder sgs
+j3038_9.sm --decoder fbi
+j3038_9.sm --decoder fbi_chromosome_adjustment
+j3039_10.sm --decoder sgs
+j3039_10.sm --decoder fbi
+j3039_10.sm --decoder fbi_chromosome_adjustment
+j3039_6.sm --decoder sgs
+j3039_6.sm --decoder fbi
+j3039_6.sm --decoder fbi_chromosome_adjustment
+j3039_7.sm --decoder sgs
+j3039_7.sm --decoder fbi
+j3039_7.sm --decoder fbi_chromosome_adjustment
+j3039_8.sm --decoder sgs
+j3039_8.sm --decoder fbi
+j3039_8.sm --decoder fbi_chromosome_adjustment
+j303_10.sm --decoder sgs
+j303_10.sm --decoder fbi
+j303_10.sm --decoder fbi_chromosome_adjustment
+j303_7.sm --decoder sgs
+j303_7.sm --decoder fbi
+j303_7.sm --decoder fbi_chromosome_adjustment
+j3040_1.sm --decoder sgs
+j3040_1.sm --decoder fbi
+j3040_1.sm --decoder fbi_chromosome_adjustment
+j3040_10.sm --decoder sgs
+j3040_10.sm --decoder fbi
+j3040_10.sm --decoder fbi_chromosome_adjustment
+j3040_4.sm --decoder sgs
+j3040_4.sm --decoder fbi
+j3040_4.sm --decoder fbi_chromosome_adjustment
+j3040_9.sm --decoder sgs
+j3040_9.sm --decoder fbi
+j3040_9.sm --decoder fbi_chromosome_adjustment
+j3041_1.sm --decoder sgs
+j3041_1.sm --decoder fbi
+j3041_1.sm --decoder fbi_chromosome_adjustment
+j3041_10.sm --decoder sgs
+j3041_10.sm --decoder fbi
+j3041_10.sm --decoder fbi_chromosome_adjustment
+j3041_2.sm --decoder sgs
+j3041_2.sm --decoder fbi
+j3041_2.sm --decoder fbi_chromosome_adjustment
+j3041_4.sm --decoder sgs
+j3041_4.sm --decoder fbi
+j3041_4.sm --decoder fbi_chromosome_adjustment
+j3042_3.sm --decoder sgs
+j3042_3.sm --decoder fbi
+j3042_3.sm --decoder fbi_chromosome_adjustment
+j3042_4.sm --decoder sgs
+j3042_4.sm --decoder fbi
+j3042_4.sm --decoder fbi_chromosome_adjustment
+j3042_6.sm --decoder sgs
+j3042_6.sm --decoder fbi
+j3042_6.sm --decoder fbi_chromosome_adjustment
+j3042_9.sm --decoder sgs
+j3042_9.sm --decoder fbi
+j3042_9.sm --decoder fbi_chromosome_adjustment
+j3043_10.sm --decoder sgs
+j3043_10.sm --decoder fbi
+j3043_10.sm --decoder fbi_chromosome_adjustment
+j3043_6.sm --decoder sgs
+j3043_6.sm --decoder fbi
+j3043_6.sm --decoder fbi_chromosome_adjustment
+j3043_7.sm --decoder sgs
+j3043_7.sm --decoder fbi
+j3043_7.sm --decoder fbi_chromosome_adjustment
+j3043_8.sm --decoder sgs
+j3043_8.sm --decoder fbi
+j3043_8.sm --decoder fbi_chromosome_adjustment
+j3044_2.sm --decoder sgs
+j3044_2.sm --decoder fbi
+j3044_2.sm --decoder fbi_chromosome_adjustment
+j3044_3.sm --decoder sgs
+j3044_3.sm --decoder fbi
+j3044_3.sm --decoder fbi_chromosome_adjustment
+j3044_5.sm --decoder sgs
+j3044_5.sm --decoder fbi
+j3044_5.sm --decoder fbi_chromosome_adjustment
+j3044_9.sm --decoder sgs
+j3044_9.sm --decoder fbi
+j3044_9.sm --decoder fbi_chromosome_adjustment
+j3045_10.sm --decoder sgs
+j3045_10.sm --decoder fbi
+j3045_10.sm --decoder fbi_chromosome_adjustment
+j3045_2.sm --decoder sgs
+j3045_2.sm --decoder fbi
+j3045_2.sm --decoder fbi_chromosome_adjustment
+j3045_6.sm --decoder sgs
+j3045_6.sm --decoder fbi
+j3045_6.sm --decoder fbi_chromosome_adjustment
+j3045_9.sm --decoder sgs
+j3045_9.sm --decoder fbi
+j3045_9.sm --decoder fbi_chromosome_adjustment
+j3046_2.sm --decoder sgs
+j3046_2.sm --decoder fbi
+j3046_2.sm --decoder fbi_chromosome_adjustment
+j3046_5.sm --decoder sgs
+j3046_5.sm --decoder fbi
+j3046_5.sm --decoder fbi_chromosome_adjustment
+j3046_6.sm --decoder sgs
+j3046_6.sm --decoder fbi
+j3046_6.sm --decoder fbi_chromosome_adjustment
+j3046_9.sm --decoder sgs
+j3046_9.sm --decoder fbi
+j3046_9.sm --decoder fbi_chromosome_adjustment
+j3047_10.sm --decoder sgs
+j3047_10.sm --decoder fbi
+j3047_10.sm --decoder fbi_chromosome_adjustment
+j3047_2.sm --decoder sgs
+j3047_2.sm --decoder fbi
+j3047_2.sm --decoder fbi_chromosome_adjustment
+j3047_5.sm --decoder sgs
+j3047_5.sm --decoder fbi
+j3047_5.sm --decoder fbi_chromosome_adjustment
+j3047_8.sm --decoder sgs
+j3047_8.sm --decoder fbi
+j3047_8.sm --decoder fbi_chromosome_adjustment
+j3048_1.sm --decoder sgs
+j3048_1.sm --decoder fbi
+j3048_1.sm --decoder fbi_chromosome_adjustment
+j3048_2.sm --decoder sgs
+j3048_2.sm --decoder fbi
+j3048_2.sm --decoder fbi_chromosome_adjustment
+j3048_6.sm --decoder sgs
+j3048_6.sm --decoder fbi
+j3048_6.sm --decoder fbi_chromosome_adjustment
+j3048_7.sm --decoder sgs
+j3048_7.sm --decoder fbi
+j3048_7.sm --decoder fbi_chromosome_adjustment
+j304_10.sm --decoder sgs
+j304_10.sm --decoder fbi
+j304_10.sm --decoder fbi_chromosome_adjustment
+j304_2.sm --decoder sgs
+j304_2.sm --decoder fbi
+j304_2.sm --decoder fbi_chromosome_adjustment
+j304_4.sm --decoder sgs
+j304_4.sm --decoder fbi
+j304_4.sm --decoder fbi_chromosome_adjustment
+j304_5.sm --decoder sgs
+j304_5.sm --decoder fbi
+j304_5.sm --decoder fbi_chromosome_adjustment
+j305_1.sm --decoder sgs
+j305_1.sm --decoder fbi
+j305_1.sm --decoder fbi_chromosome_adjustment
+j305_3.sm --decoder sgs
+j305_3.sm --decoder fbi
+j305_3.sm --decoder fbi_chromosome_adjustment
+j305_6.sm --decoder sgs
+j305_6.sm --decoder fbi
+j305_6.sm --decoder fbi_chromosome_adjustment
+j305_8.sm --decoder sgs
+j305_8.sm --decoder fbi
+j305_8.sm --decoder fbi_chromosome_adjustment
+j306_10.sm --decoder sgs
+j306_10.sm --decoder fbi
+j306_10.sm --decoder fbi_chromosome_adjustment
+j306_3.sm --decoder sgs
+j306_3.sm --decoder fbi
+j306_3.sm --decoder fbi_chromosome_adjustment
+j306_5.sm --decoder sgs
+j306_5.sm --decoder fbi
+j306_5.sm --decoder fbi_chromosome_adjustment
+j306_6.sm --decoder sgs
+j306_6.sm --decoder fbi
+j306_6.sm --decoder fbi_chromosome_adjustment
+j307_1.sm --decoder sgs
+j307_1.sm --decoder fbi
+j307_1.sm --decoder fbi_chromosome_adjustment
+j307_3.sm --decoder sgs
+j307_3.sm --decoder fbi
+j307_3.sm --decoder fbi_chromosome_adjustment
+j307_4.sm --decoder sgs
+j307_4.sm --decoder fbi
+j307_4.sm --decoder fbi_chromosome_adjustment
+j307_8.sm --decoder sgs
+j307_8.sm --decoder fbi
+j307_8.sm --decoder fbi_chromosome_adjustment
+j308_1.sm --decoder sgs
+j308_1.sm --decoder fbi
+j308_1.sm --decoder fbi_chromosome_adjustment
+j308_7.sm --decoder sgs
+j308_7.sm --decoder fbi
+j308_7.sm --decoder fbi_chromosome_adjustment
+j308_8.sm --decoder sgs
+j308_8.sm --decoder fbi
+j308_8.sm --decoder fbi_chromosome_adjustment
+j308_9.sm --decoder sgs
+j308_9.sm --decoder fbi
+j308_9.sm --decoder fbi_chromosome_adjustment
+j309_3.sm --decoder sgs
+j309_3.sm --decoder fbi
+j309_3.sm --decoder fbi_chromosome_adjustment
+j309_4.sm --decoder sgs
+j309_4.sm --decoder fbi
+j309_4.sm --decoder fbi_chromosome_adjustment
+j309_6.sm --decoder sgs
+j309_6.sm --decoder fbi
+j309_6.sm --decoder fbi_chromosome_adjustment
+j309_9.sm --decoder sgs
+j309_9.sm --decoder fbi
+j309_9.sm --decoder fbi_chromosome_adjustment

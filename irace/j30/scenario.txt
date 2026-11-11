@@ -15,6 +15,13 @@ maxExperiments     = 70000
 configurationsFile = "../initial-configurations.txt"
 ## Few candidates per iteration, so that each race evaluates them on many instances (most j30 instances are ties)
 nbConfigurations   = 40
-## Compares configurations by their mean gap (Friedman, the default, compares ranks and ignores the size of the differences)
-testType           = "t-test"
+
+## The three decoders are tuned together: each line of the instance files is an instance and a decoder, and the lines of an
+## instance are consecutive (see split_instances.py). The instances are used in the order of the file (already shuffled), and
+## the elimination tests only happen after the configurations ran all the decoders of the same instances.
+sampleInstances    = 0
+firstTest          = 15  # 5 instances x 3 decoders
+eachTest           = 3   # the 3 decoders of one instance
+## Friedman test (the default): compares ranks, so every (instance, decoder) pair weighs the same, whatever the scale of its gaps
+testType           = "F-test"
 parallel           = 16
