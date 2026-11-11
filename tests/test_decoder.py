@@ -3,7 +3,8 @@ import numpy as np
 import pytest
 from src.BestKnownSolution import BestKnownSolution
 from src.BestKnownSolutions import BestKnownSolutions
-from src.Decoder import Decoder, _highest_priority_task
+from src.Decoder import Decoder
+from src.scheduling import _highest_priority_task
 from src.Instance import Instance
 from src.InstanceReader import InstanceReader
 

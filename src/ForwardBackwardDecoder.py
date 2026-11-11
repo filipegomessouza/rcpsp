@@ -1,6 +1,7 @@
 from numba import njit, prange
-from src.Decoder import Decoder, _construct_active_schedule
+from src.Decoder import Decoder
 from src.Instance import Instance
+from src.scheduling import _forward_backward_improvement
 from src.types import Chromosome, Fitness, Population
 import numpy as np
 
@@ -42,28 +43,3 @@ def _decode_population(population, horizon, durations, resources, available_reso
         fitness[index] = finish_times[-1]
 
     return fitness
-
-@njit(cache=True)
-def _forward_backward_improvement(chromosome, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets):
-    """Finish times of the schedule after one forward and one backward pass."""
-    sink = len(durations) - 1
-    priorities = np.empty(len(chromosome), dtype=np.float64)
-
-    finish_times = _construct_active_schedule(chromosome, 0, sink, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets)
-
-    # Forward pass: the reverse network starts at the former sink, so its makespan is the finish time of task 0
-    _justification_priorities(finish_times, sink, priorities)
-    finish_times = _construct_active_schedule(priorities, sink, 0, horizon, durations, resources, available_resources, predecessors, predecessors_offsets, successors, successors_offsets)
-
-    # Backward pass on the original network
-    _justification_priorities(finish_times, 0, priorities)
-    return _construct_active_schedule(priorities, 0, sink, horizon, durations, resources, available_resources, successors, successors_offsets, predecessors, predecessors_offsets)
-
-@njit(cache=True)
-def _justification_priorities(finish_times, sink, priorities):
-    """Priority of each activity for the next pass: the makespan (finish time of the sink) minus its finish time.
-
-    Activities that finish last in the previous pass are scheduled first in the next one, which runs in the opposite direction.
-    """
-    for task in range(1, len(finish_times) - 1):
-        priorities[task - 1] = finish_times[sink] - finish_times[task]

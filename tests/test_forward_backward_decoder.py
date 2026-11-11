@@ -2,10 +2,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 from src.BestKnownSolutions import BestKnownSolutions
-from src.Decoder import Decoder, _construct_active_schedule
-from src.ForwardBackwardDecoder import ForwardBackwardDecoder, _justification_priorities
+from src.Decoder import Decoder
+from src.ForwardBackwardDecoder import ForwardBackwardDecoder
 from src.Instance import Instance
 from src.InstanceReader import InstanceReader
+from src.scheduling import _construct_active_schedule, _justification_priorities
 from tests.test_decoder import FIGURE_7_CHROMOSOME, FIGURE_7_FINISH_TIMES, INSTANCES_DIR, LOWER_BOUNDS_DIR, assert_feasible_schedule, figure_1_instance  # noqa: F401
 
 # Finish times of the forward pass of Fig. 8b on the reverse network (task 0 is its sink, task 10 its source).
