@@ -1,23 +1,26 @@
-## irace scenario for the j30 instances. Relative paths are relative to this file.
-parameterFile      = "../parameters.txt"
-forbiddenFile      = "../forbidden.txt"
-targetRunner       = "../target-runner"
+## irace scenario for a single tuning of the j30, j60 and j120 instances (see ../split_instances.py). Relative paths are
+## relative to this file.
+parameterFile      = "parameters.txt"
+forbiddenFile      = "forbidden.txt"
+targetRunner       = "./target-runner"
 
-trainInstancesDir  = "../../instances/j30"
+## Each line of the instance files starts with '<class>/<instance>': the target runner takes the evaluation budget of the run
+## from the class directory
+trainInstancesDir  = "../instances"
 trainInstancesFile = "instances-train.txt"
 
 ## After tuning, the elite configurations are evaluated on the test instances
-testInstancesDir   = "../../instances/j30"
+testInstancesDir   = "../instances"
 testInstancesFile  = "instances-test.txt"
 
 maxExperiments     = 70000
 ## Starts the race with the configuration used by main.py, so that irace only replaces it by a better one
-configurationsFile = "../initial-configurations.txt"
+configurationsFile = "initial-configurations.txt"
 ## Few candidates per iteration, so that each race evaluates them on many instances (most j30 instances are ties)
 nbConfigurations   = 40
 
 ## The three decoders are tuned together: each line of the instance files is an instance and a decoder, and the lines of an
-## instance are consecutive (see split_instances.py). The instances are used in the order of the file (already shuffled), and
+## instance are consecutive (see ../split_instances.py). The instances are used in the order of the file (already shuffled), and
 ## the elimination tests only happen after the configurations ran all the decoders of the same instances.
 sampleInstances    = 0
 firstTest          = 15  # 5 instances x 3 decoders
