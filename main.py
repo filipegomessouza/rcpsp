@@ -40,9 +40,9 @@ for directory in INSTANCE_DIRECTORIES:
         brkga = Brkga(
             decoder=decoder,
             population_size=population,
-            elite_fraction=0.2,
-            mutant_fraction=0.1,
-            elite_inheritance_probability=0.7,
+            elite_fraction=0.1473,
+            mutant_fraction=0.1406,
+            elite_inheritance_probability=0.8205,
             num_generations=None,
             num_generations_without_improvement=None,
             time_limit_seconds=None,
