@@ -28,18 +28,30 @@ class Analysis:
 
         return summary
 
-    def convergence_plot(self, history_path: str | Path, instance: str, run: int, output_path: str | Path) -> None:
-        """Saves the best makespan of every generation of one run, with the best known makespan as reference.
+    def convergence_plot(self, history_paths: dict[str, str | Path], instance: str, run: int, output_path: str | Path) -> None:
+        """Saves, in one image, the best makespan of every generation of one run of each history,
+        with the best known makespan as reference.
 
+        history_paths maps the legend label of each curve to its history file.
         The image format is given by the extension of output_path (e.g. .png, .pdf, .svg).
         """
-        history = pd.read_csv(history_path)
-        run_history = history[(history["instance"] == instance) & (history["run"] == run)]
+        run_histories = {}
 
-        if run_history.empty:
-            raise ValueError(f"No history for instance '{instance}' run {run}.")
+        for label, history_path in history_paths.items():
+            history = pd.read_csv(history_path)
+            run_history = history[(history["instance"] == instance) & (history["run"] == run)]
 
-        figure = self._convergence_figure(run_history, instance, run)
+            if run_history.empty:
+                raise ValueError(f"No history for instance '{instance}' run {run} in '{history_path}'.")
+
+            run_histories[label] = run_history
+
+        best_known_makespans = {label: run_history["best_known_makespan"].iloc[0] for label, run_history in run_histories.items()}
+
+        if len(set(best_known_makespans.values())) > 1:
+            raise ValueError(f"Different best known makespans for instance '{instance}': {best_known_makespans}.")
+
+        figure = self._convergence_figure(run_histories, instance)
 
         self._prepare_output(output_path)
         figure.savefig(output_path)
@@ -70,12 +82,15 @@ class Analysis:
         """(x - x*) / x*, where x is the makespan and x* the best known makespan."""
         return (makespan - best_known_makespan) / best_known_makespan
 
-    def _convergence_figure(self, run_history: pd.DataFrame, instance_name: str, run: int) -> Figure:
+    def _convergence_figure(self, run_histories: dict[str, pd.DataFrame], instance_name: str) -> Figure:
         figure = Figure()
         axes = figure.subplots()
 
-        axes.plot(run_history["num_generation"], run_history["best_makespan"], label="Best makespan")
-        axes.axhline(run_history["best_known_makespan"].iloc[0], linestyle="--", color="gray", label="Best known makespan")
+        for label, run_history in run_histories.items():
+            axes.plot(run_history["num_generation"], run_history["best_makespan"], label=label)
+
+        first_history = next(iter(run_histories.values()))
+        axes.axhline(first_history["best_known_makespan"].iloc[0], linestyle="--", color="gray", label="Best known makespan")
 
         axes.set_xlabel("Generation")
         axes.set_ylabel("Makespan")

@@ -22,6 +22,16 @@ j302_1,1,0,60,55,0.1
 j302_1,1,1,58,55,0.2
 """
 
+# Same instances as HISTORY, but without run 2 of j301_1 and with a different best known makespan for j302_1.
+OTHER_HISTORY = """\
+instance,run,num_generation,best_makespan,best_known_makespan,elapsed_seconds
+j301_1,1,0,49,43,0.1
+j301_1,1,1,44,43,0.2
+j301_1,1,2,43,43,0.3
+j301_1,1,3,43,43,0.4
+j302_1,1,0,59,54,0.1
+"""
+
 # Run 1 reaches 45 at generation 2 (1.5s), run 2 never reaches it and run 3 reaches it at generation 1 (0.4s) and stays there.
 TTT_HISTORY = """\
 instance,run,num_generation,best_makespan,best_known_makespan,elapsed_seconds
@@ -95,10 +105,17 @@ def history_path(tmp_path: Path) -> Path:
 
     return path
 
+@pytest.fixture
+def other_history_path(tmp_path: Path) -> Path:
+    path = tmp_path / "other_history.csv"
+    path.write_text(OTHER_HISTORY)
+
+    return path
+
 def test_convergence_plot_saves_image(tmp_path: Path, history_path: Path) -> None:
     output_path = tmp_path / "plots" / "convergence.png"
 
-    Analysis().convergence_plot(history_path, "j301_1", 1, output_path)
+    Analysis().convergence_plot({"A": history_path}, "j301_1", 1, output_path)
 
     assert output_path.read_bytes().startswith(b"\x89PNG")
 
@@ -106,7 +123,7 @@ def test_convergence_figure_plots_only_the_requested_run(history_path: Path) -> 
     history = pd.read_csv(history_path)
     run_history = history[(history["instance"] == "j301_1") & (history["run"] == 2)]
 
-    axes = Analysis()._convergence_figure(run_history, "j301_1", 2).axes[0]
+    axes = Analysis()._convergence_figure({"A": run_history}, "j301_1").axes[0]
     best_makespan_line, best_known_line = axes.get_lines()
 
     assert list(best_makespan_line.get_xdata()) == [0, 1]
@@ -114,10 +131,30 @@ def test_convergence_figure_plots_only_the_requested_run(history_path: Path) -> 
     assert list(best_known_line.get_ydata()) == [43, 43]
     assert axes.get_title() == "j301_1"
 
-@pytest.mark.parametrize("instance, run", [("j303_1", 1), ("j302_1", 2)])
-def test_convergence_plot_rejects_missing_instance_or_run(tmp_path: Path, history_path: Path, instance: str, run: int) -> None:
-    with pytest.raises(ValueError, match=f"'{instance}' run {run}"):
-        Analysis().convergence_plot(history_path, instance, run, tmp_path / "convergence.png")
+def test_convergence_figure_plots_one_curve_per_history_and_one_best_known_line(history_path: Path, other_history_path: Path) -> None:
+    run_histories = {}
+    for label, path in {"A": history_path, "B": other_history_path}.items():
+        history = pd.read_csv(path)
+        run_histories[label] = history[(history["instance"] == "j301_1") & (history["run"] == 1)]
+
+    axes = Analysis()._convergence_figure(run_histories, "j301_1").axes[0]
+    a_line, b_line, best_known_line = axes.get_lines()
+
+    assert list(a_line.get_ydata()) == [50, 47, 45]
+    assert list(b_line.get_ydata()) == [49, 44, 43, 43]
+    assert list(best_known_line.get_ydata()) == [43, 43]
+    assert [text.get_text() for text in axes.get_legend().get_texts()] == ["A", "B", "Best known makespan"]
+
+@pytest.mark.parametrize("instance, run, missing_label", [("j303_1", 1, "A"), ("j301_1", 2, "B")])
+def test_convergence_plot_rejects_history_missing_instance_or_run(tmp_path: Path, history_path: Path, other_history_path: Path, instance: str, run: int, missing_label: str) -> None:
+    history_paths = {"A": history_path, "B": other_history_path}
+
+    with pytest.raises(ValueError, match=f"'{instance}' run {run} in '{history_paths[missing_label]}'"):
+        Analysis().convergence_plot(history_paths, instance, run, tmp_path / "convergence.png")
+
+def test_convergence_plot_rejects_different_best_known_makespans(tmp_path: Path, history_path: Path, other_history_path: Path) -> None:
+    with pytest.raises(ValueError, match="Different best known makespans for instance 'j302_1'"):
+        Analysis().convergence_plot({"A": history_path, "B": other_history_path}, "j302_1", 1, tmp_path / "convergence.png")
 
 @pytest.fixture
 def ttt_history_path(tmp_path: Path) -> Path:
