@@ -171,26 +171,51 @@ def test_times_to_target_returns_sorted_time_of_first_generation_reaching_target
     assert list(times) == [0.4, 1.5]
 
 def test_ttt_figure_plots_times_against_probabilities_over_all_runs() -> None:
-    axes = Analysis()._ttt_figure(pd.Series([0.4, 1.5]), 3, "j301_1", 45).axes[0]
+    axes = Analysis()._ttt_figure({"A": pd.Series([0.4, 1.5])}, {"A": 3}, "j301_1", 45).axes[0]
     (line,) = axes.get_lines()
 
     assert list(line.get_xdata()) == [0.4, 1.5]
     assert list(line.get_ydata()) == pytest.approx([0.5 / 3, 1.5 / 3])
     assert line.get_linestyle() == "-"
+    assert line.get_marker() in ("", "None")
     assert axes.get_xscale() == "log"
     assert axes.get_title() == "j301_1 - target 45"
 
-def test_ttt_plot_saves_image(tmp_path: Path, ttt_history_path: Path) -> None:
+def test_ttt_figure_keeps_label_without_reached_target_only_in_legend() -> None:
+    times = {"A": pd.Series(dtype=float), "B": pd.Series([0.2]), "C": pd.Series(dtype=float)}
+
+    axes = Analysis()._ttt_figure(times, {"A": 3, "B": 2, "C": 1}, "j301_1", 45).axes[0]
+    a_line, b_line, c_line = axes.get_lines()
+
+    assert list(a_line.get_xdata()) == []
+    assert list(b_line.get_xdata()) == [0.2]
+    assert list(b_line.get_ydata()) == pytest.approx([0.25])
+    assert list(c_line.get_xdata()) == []
+    assert [line.get_color() for line in (a_line, b_line, c_line)] == ["C0", "C1", "C2"]
+    assert b_line.get_marker() == "o"
+    assert [text.get_text() for text in axes.get_legend().get_texts()] == ["A (not reached)", "B", "C (not reached)"]
+
+def test_ttt_plot_saves_image(tmp_path: Path, ttt_history_path: Path, history_path: Path) -> None:
     output_path = tmp_path / "plots" / "ttt.png"
 
-    Analysis().ttt_plot(ttt_history_path, "j301_1", 45, output_path)
+    Analysis().ttt_plot({"A": ttt_history_path, "B": history_path}, "j301_1", 45, output_path)
 
     assert output_path.read_bytes().startswith(b"\x89PNG")
 
-@pytest.mark.parametrize("instance, target_makespan, message", [
-    ("j303_1", 45, "No history for instance 'j303_1'"),
-    ("j301_1", 43, "No run of instance 'j301_1' reached makespan 43"),
-])
-def test_ttt_plot_rejects_missing_instance_or_unreached_target(tmp_path: Path, ttt_history_path: Path, instance: str, target_makespan: int, message: str) -> None:
-    with pytest.raises(ValueError, match=message):
-        Analysis().ttt_plot(ttt_history_path, instance, target_makespan, tmp_path / "ttt.png")
+def test_ttt_plot_saves_image_when_no_history_reaches_target(tmp_path: Path, ttt_history_path: Path, history_path: Path) -> None:
+    output_path = tmp_path / "ttt.png"
+
+    Analysis().ttt_plot({"A": ttt_history_path, "B": history_path}, "j301_1", 43, output_path)
+
+    assert output_path.read_bytes().startswith(b"\x89PNG")
+
+def test_ttt_plot_rejects_history_missing_instance(tmp_path: Path, ttt_history_path: Path, history_path: Path) -> None:
+    with pytest.raises(ValueError, match=f"No history for instance 'j303_1' in '{ttt_history_path}'"):
+        Analysis().ttt_plot({"A": ttt_history_path, "B": history_path}, "j303_1", 45, tmp_path / "ttt.png")
+
+def test_best_known_makespan_returns_value_common_to_all_histories(history_path: Path, ttt_history_path: Path) -> None:
+    assert Analysis().best_known_makespan({"A": history_path, "B": ttt_history_path}, "j301_1") == 43
+
+def test_best_known_makespan_rejects_different_values(history_path: Path, other_history_path: Path) -> None:
+    with pytest.raises(ValueError, match="Different best known makespans for instance 'j302_1'"):
+        Analysis().best_known_makespan({"A": history_path, "B": other_history_path}, "j302_1")

@@ -50,11 +50,11 @@ for directory in INSTANCE_DIRECTORIES:
         )
 
         # Every decoder starts from the same base seed, so the runs of the decoders are paired
-        runner = Runner(brkga, num_runs=5, base_seed=42)
+        runner = Runner(brkga, num_runs=200, base_seed=42)
 
-        runs_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}.csv"
-        summary_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_summary.csv"
-        history_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_history.csv"
+        runs_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_ttt.csv"
+        summary_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_summary_ttt.csv"
+        history_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_history_ttt.csv"
 
         print(f"Decoder {decoder_name}, population size {population}, {evaluations} evaluations")
         runner.run(instances, runs_path, history_path)
