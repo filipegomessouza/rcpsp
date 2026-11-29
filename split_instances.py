@@ -17,7 +17,8 @@ and the lines of the same instance are consecutive. The training instances of al
 lines of each instance together), since the scenario uses them in the given order with eachTest = number of decoders, so that
 every elimination test sees all the decoders of the same instances, and the races mix instance sizes from the start.
 
-Writes irace/instances-train.txt and irace/instances-test.txt. Run it again after adding instances.
+Writes irace/instances-train.txt and irace/instances-test.txt, and the lines of each decoder in
+irace/instances-{train,test}-<decoder>.txt for the separate tuning of each decoder. Run it again after adding instances.
 """
 import re
 from collections import defaultdict
@@ -78,5 +79,12 @@ for instance_class in CLASSES:
 OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
 write_instances(OUTPUT_DIRECTORY / "instances-train.txt", list(rng.permutation(sorted(train))))
 write_instances(OUTPUT_DIRECTORY / "instances-test.txt", sorted(test))
+
+## The separate tuning of each decoder (see irace/scenario-<decoder>.txt) uses the same instances, in the same order
+for decoder_name in DECODERS:
+    for set_name in ["train", "test"]:
+        lines = (OUTPUT_DIRECTORY / f"instances-{set_name}.txt").read_text().splitlines(keepends=True)
+        (OUTPUT_DIRECTORY / f"instances-{set_name}-{decoder_name}.txt").write_text(
+            "".join(line for line in lines if line.split()[-1] == decoder_name))
 
 print(f"total: {len(train)} train, {len(test)} test, {len(DECODERS)} decoders each")

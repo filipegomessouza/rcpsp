@@ -143,7 +143,7 @@ def test_convergence_figure_plots_one_curve_per_history_and_one_best_known_line(
     assert list(a_line.get_ydata()) == [50, 47, 45]
     assert list(b_line.get_ydata()) == [49, 44, 43, 43]
     assert list(best_known_line.get_ydata()) == [43, 43]
-    assert [text.get_text() for text in axes.get_legend().get_texts()] == ["A", "B", "Best known makespan"]
+    assert [text.get_text() for text in axes.get_legend().get_texts()] == ["A", "B", "BKS"]
 
 @pytest.mark.parametrize("instance, run, missing_label", [("j303_1", 1, "A"), ("j301_1", 2, "B")])
 def test_convergence_plot_rejects_history_missing_instance_or_run(tmp_path: Path, history_path: Path, other_history_path: Path, instance: str, run: int, missing_label: str) -> None:

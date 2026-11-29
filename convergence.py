@@ -2,9 +2,9 @@ from pathlib import Path
 from src.Analysis import Analysis
 
 DECODERS = {
-    "FBI": Path("results/fbi"),
-    "FBI + SGS + ENCODING": Path("results/fbi_chromosome_adjustment"),
-    "SGS": Path("results/sgs"),
+    "SSGS": Path("results/sgs"),
+    "SSGS + FBI": Path("results/fbi"),
+    "SSGS + FBI + Adj.": Path("results/fbi_chromosome_adjustment"),
 }
 
 INSTANCE_DIRECTORIES = [
@@ -25,6 +25,6 @@ for directory in INSTANCE_DIRECTORIES:
     instances = [path for path in selected_paths if path.parent == directory]
 
     for instance in instances:
-        output_path = OUTPUT_DIRECTORY / f"{instance.stem}.png"
+        output_path = OUTPUT_DIRECTORY / f"{instance.stem}.eps"
         analysis.convergence_plot(history_paths, instance.stem, 1, output_path)
         print(f"Saved {output_path}")

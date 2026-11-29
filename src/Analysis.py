@@ -41,7 +41,7 @@ class Analysis:
         figure = self._convergence_figure(run_histories, instance)
 
         self._prepare_output(output_path)
-        figure.savefig(output_path)
+        figure.savefig(output_path, bbox_inches="tight")  # no white margins around the axes
 
     def best_known_makespan(self, history_paths: dict[str, str | Path], instance: str) -> int:
         """Best known makespan of an instance, which must be the same in every history."""
@@ -66,7 +66,7 @@ class Analysis:
         figure = self._ttt_figure(times, num_runs, instance, target_makespan)
 
         self._prepare_output(output_path)
-        figure.savefig(output_path)
+        figure.savefig(output_path, bbox_inches="tight")  # no white margins around the axes
 
     def _instance_histories(self, history_paths: dict[str, str | Path], instance: str, run: int | None = None) -> dict[str, pd.DataFrame]:
         """History of the instance (and of the run, when given) in each history file, by label."""
@@ -100,21 +100,24 @@ class Analysis:
         """(x - x*) / x*, where x is the makespan and x* the best known makespan."""
         return (makespan - best_known_makespan) / best_known_makespan
 
+    FIGURE_SIZE = (3.6, 3.4)  # inches; small, so that the text stays legible with three plots side by side on a slide
+
     def _convergence_figure(self, run_histories: dict[str, pd.DataFrame], instance_name: str) -> Figure:
-        figure = Figure()
+        figure = Figure(figsize=self.FIGURE_SIZE)
         axes = figure.subplots()
 
         for label, run_history in run_histories.items():
             axes.plot(run_history["num_generation"], run_history["best_makespan"], label=label)
 
         first_history = next(iter(run_histories.values()))
-        axes.axhline(first_history["best_known_makespan"].iloc[0], linestyle="--", color="gray", label="Best known makespan")
+        axes.axhline(first_history["best_known_makespan"].iloc[0], linestyle="--", color="gray", label="BKS")
 
         axes.set_xlabel("Generation")
         axes.set_ylabel("Makespan")
+        axes.xaxis.set_major_locator(MaxNLocator(integer=True))
         axes.yaxis.set_major_locator(MaxNLocator(integer=True))
         axes.set_title(f"{instance_name}")
-        axes.legend()
+        axes.legend(fontsize="small")
 
         return figure
 
@@ -127,7 +130,7 @@ class Analysis:
 
     def _ttt_figure(self, times: dict[str, pd.Series], num_runs: dict[str, int], instance_name: str, target_makespan: int) -> Figure:
         """One curve per label; the i-th label always gets color Ci, so a label keeps its color even when another has no curve."""
-        figure = Figure()
+        figure = Figure(figsize=self.FIGURE_SIZE)
         axes = figure.subplots()
 
         for index, (label, label_times) in enumerate(times.items()):
@@ -150,7 +153,7 @@ class Analysis:
         axes.set_ylabel("Cumulative probability")
         axes.set_ylim(0, 1)
         axes.set_title(f"{instance_name} - target {target_makespan}")
-        axes.legend()
+        axes.legend(fontsize="small")
 
         return figure
 

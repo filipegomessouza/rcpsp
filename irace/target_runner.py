@@ -2,7 +2,8 @@
 
 irace calls it as: <configuration_id> <instance_id> <seed> <instance_path> --decoder <name> --elite_fraction ...
 The decoder comes from the instance file (each line is an instance followed by --decoder <name>), so that the three
-decoders are tuned together. The population size is not tuned: it is 10 times the number of activities of the instance.
+decoders are tuned together. The population size is the number of activities of the instance times the tuned
+--population_size_per_activity, rounded to the nearest integer.
 """
 import os
 
@@ -27,6 +28,7 @@ def parse_configuration(parameters: list[str]) -> argparse.Namespace:
     parser.add_argument("--elite_fraction", type=float, required=True)
     parser.add_argument("--mutant_fraction", type=float, required=True)
     parser.add_argument("--elite_inheritance_probability", type=float, required=True)
+    parser.add_argument("--population_size_per_activity", type=float, required=True)
 
     return parser.parse_args(parameters)
 
@@ -37,7 +39,7 @@ def main(arguments: list[str]) -> None:
     instance = InstanceReader(BestKnownSolutions.from_directory(ROOT / "lower_bounds")).read(instance_path)
     brkga = Brkga(
         decoder=DECODERS[configuration.decoder](),
-        population_size=population_size(instance),
+        population_size=population_size(instance, configuration.population_size_per_activity),
         elite_fraction=configuration.elite_fraction,
         mutant_fraction=configuration.mutant_fraction,
         elite_inheritance_probability=configuration.elite_inheritance_probability,

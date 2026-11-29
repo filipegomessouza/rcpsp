@@ -11,7 +11,9 @@ INSTANCE_DIRECTORIES = [
     Path("instances/j30"),
     Path("instances/j60"),
     Path("instances/j120"),
-    # Path("instances/test"),
+    # Path("instances/test_j30"),
+    # Path("instances/test_j60"),
+    # Path("instances/test_j120"),
 ]
 
 INSTANCES_FILE = Path("experiments.txt")  # only the instances listed here are run
@@ -40,9 +42,9 @@ for directory in INSTANCE_DIRECTORIES:
         brkga = Brkga(
             decoder=decoder,
             population_size=population,
-            elite_fraction=0.1473,
-            mutant_fraction=0.1406,
-            elite_inheritance_probability=0.8205,
+            elite_fraction=0.1,
+            mutant_fraction=0.18,
+            elite_inheritance_probability=0.83,
             num_generations=None,
             num_generations_without_improvement=None,
             time_limit_seconds=None,
@@ -52,9 +54,9 @@ for directory in INSTANCE_DIRECTORIES:
         # Every decoder starts from the same base seed, so the runs of the decoders are paired
         runner = Runner(brkga, num_runs=200, base_seed=42)
 
-        runs_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_ttt.csv"
-        summary_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_summary_ttt.csv"
-        history_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_history_ttt.csv"
+        runs_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}.csv"
+        summary_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_summary.csv"
+        history_path = RESULTS_DIRECTORY / decoder_name / f"{directory.name}_history.csv"
 
         print(f"Decoder {decoder_name}, population size {population}, {evaluations} evaluations")
         runner.run(instances, runs_path, history_path)
