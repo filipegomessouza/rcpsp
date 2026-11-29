@@ -2,6 +2,9 @@ venv/
 results/
 __pycache__/
 instances/test
+instances/test_j30
+instances/test_j60
+instances/test_j120
 
 # irace outputs (irace.Rdata, the irace.log copies of its output and the renamed results of previous runs)
 irace/*.Rdata
