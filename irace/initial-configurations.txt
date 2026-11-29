@@ -1,2 +1,2 @@
-elite_fraction mutant_fraction elite_inheritance_probability
-0.2            0.1             0.7
+elite_fraction mutant_fraction elite_inheritance_probability population_size_per_activity
+0.2            0.1             0.7                           5

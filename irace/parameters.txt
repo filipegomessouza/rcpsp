@@ -2,3 +2,4 @@
 elite_fraction                 "--elite_fraction "                    r     (0.05, 0.30)
 mutant_fraction                "--mutant_fraction "                   r     (0.05, 0.35)
 elite_inheritance_probability  "--elite_inheritance_probability "     r     (0.50, 0.90)
+population_size_per_activity   "--population_size_per_activity "      r     (1, 10)

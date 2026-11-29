@@ -1,6 +1,11 @@
-## irace scenario for a single tuning of the j30, j60 and j120 instances (see ../split_instances.py). Relative paths are
-## relative to this file.
+## irace scenario for a single tuning of the j30, j60 and j120 instances, with the three decoders together (see
+## ../split_instances.py). The decoders are also tuned separately, with scenario-<decoder>.txt. Relative paths are relative to
+## this file.
 parameterFile      = "parameters.txt"
+logFile            = "irace-geral.Rdata"
+## Parameter values with 2 decimal places: with 4, the last iterations raced configurations that differed in the 4th decimal
+## place and gave the same numbers of elite and mutant chromosomes, so the same runs
+digits             = 2
 forbiddenFile      = "forbidden.txt"
 targetRunner       = "./target-runner"
 
@@ -12,9 +17,15 @@ trainInstancesFile = "instances-train.txt"
 ## After tuning, the elite configurations are evaluated on the test instances
 testInstancesDir   = "../instances"
 testInstancesFile  = "instances-test.txt"
+## Tests the 3 final elites and the best configuration of each iteration (all with the same seeds per test instance), so that
+## the test results can compare them instead of showing a single configuration
+testNbElites        = 3
+testIterationElites = 1
 
-maxExperiments     = 15000
-## Starts the race with the configuration used by main.py, so that irace only replaces it by a better one
+## 20000 runs per decoder, the budget of each separate tuning (scenario-<decoder>.txt). With 15000, the first tuning only
+## reached the first 62 lines of the training file (21 of its 252 instances)
+maxExperiments     = 60000
+## Starts the race with a configuration in the middle of the ranges (the same in the separate tunings)
 configurationsFile = "initial-configurations.txt"
 ## Few candidates per iteration, so that each race evaluates them on many instances (most j30 instances are ties)
 nbConfigurations   = 40
@@ -25,6 +36,13 @@ nbConfigurations   = 40
 sampleInstances    = 0
 firstTest          = 15  # 5 instances x 3 decoders
 eachTest           = 3   # the 3 decoders of one instance
+## Each new race starts with one whole new instance (its 3 decoders), so that the blocks of 3 lines stay aligned with the
+## elimination tests (with the default of 1, the tests of the later races split the decoders of an instance)
+elitistNewInstances = 3
+## A race stops after this many tests on new instances that eliminate nothing. The default of 2 ended most races after 1 to 3
+## new lines, since many lines are ties, and 0 (no limit) made the second race run on 1541 lines, so that no budget was left for
+## a third iteration (the new configurations would have to run on all the lines of the elites)
+elitistLimit        = 5
 ## Friedman test (the default): compares ranks, so every (instance, decoder) pair weighs the same, whatever the scale of its gaps
 testType           = "F-test"
 parallel           = 16

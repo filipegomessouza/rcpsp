@@ -1,0 +1,31 @@
+## irace scenario for the separate tuning of the decoder fbi on the j30, j60 and j120 instances: the same instances, in the
+## same order, as the tuning of the three decoders together (scenario.txt), with only the lines of this decoder (see
+## ../split_instances.py). The other settings are the same as in scenario.txt. Relative paths are relative to this file.
+parameterFile      = "parameters.txt"
+logFile            = "irace-fbi.Rdata"
+digits             = 2
+forbiddenFile      = "forbidden.txt"
+targetRunner       = "./target-runner"
+
+trainInstancesDir  = "../instances"
+trainInstancesFile = "instances-train-fbi.txt"
+
+testInstancesDir   = "../instances"
+testInstancesFile  = "instances-test-fbi.txt"
+testNbElites        = 3
+testIterationElites = 1
+
+## A third of the budget of scenario.txt, which tunes the three decoders together: every decoder gets the same tuning effort
+maxExperiments     = 20000
+configurationsFile = "initial-configurations.txt"
+nbConfigurations   = 40
+
+## One line per instance: the tests start after 5 instances and happen after each instance, and each race starts with one new
+## instance, as in scenario.txt (where an instance is a block of 3 lines). elitistLimit counts tests, so 5 also means 5 instances.
+sampleInstances    = 0
+firstTest          = 5
+eachTest           = 1
+elitistNewInstances = 1
+elitistLimit        = 5
+testType           = "F-test"
+parallel           = 16
